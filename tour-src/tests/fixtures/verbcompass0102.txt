@@ -1,7 +1,7 @@
-...Are you [going] out, or [coming] back?
-...Can I [drive]?
+...[Are] you [going] out, or [coming] back?
+...[Can] I [drive]?
 ...First time in Times Square, huh?
-...Hang on, you're [going] around the world?
+...Hang on, you['re] [going] around the world?
 ...Holiday?
 ...[Is] that silly?
 ...[Leaving] Lapland already?
@@ -11,7 +11,7 @@
 ...Which way [is] the sea?
 ...You [like] views like this?
 ...You [want] to [know] the price, yes?
-...You're [watching] the ferries, [aren't] you?
+...You['re] [watching] the ferries, [aren't] you?
 A baby in the pocket?
 A bag to [check] in?
 A big bag?
@@ -92,26 +92,26 @@ An hour?
 And a carrot cake for the plane?
 And a coffee with it?
 And a slice of cake with it?
-And after that, where are you [heading]?
+And after that, where [are] you [heading]?
 And after that?
 And after?
-And Athens, do you still [love] it?
+And Athens, [do] you still [love] it?
 And breakfast: the restaurant, or your room?
 And coffee or tea?
 And [come] back tomorrow, yes?
 And Cristo Rei's still [watching], [see]?
 And dessert?
-And did you [meet] Santa?
-And did you [take] anything from the minibar?
-And do you [know] where the water [comes] from?
+And [did] you [meet] Santa?
+And [did] you [take] anything from the minibar?
+And [do] you [know] where the water [comes] from?
 And for you two, today?
 And for your friend?
 And from the top?
 And [have] you [got] a reservation?
 And honestly?
-And how are you [getting] to the airport?
+And how [are] you [getting] to the airport?
 And how long ago?
-And how long are you [staying] in Athens?
+And how long [are] you [staying] in Athens?
 And how long [will] you [stay] in Portugal?
 And how long [will] you [stay]?
 And how much [is] it, shopkeeper?
@@ -121,7 +121,7 @@ And how['s] your kikoi?
 And I bet you [want] to [see] a smaller one, too?
 And [is] he a good friend to you?
 And [is] your wooden giraffe safe?
-And may I [see] your passports, please?
+And [may] I [see] your passports, please?
 And my one tip?
 And now you [ask] me about breakfast, yes?
 And now, back to your hotel, yes?
@@ -131,7 +131,7 @@ And one more?
 And only a spoon, like I [said]?
 And our bread?
 And our fountains, [have] you [counted] them?
-And over there, do you [see] the rhino?
+And over there, [do] you [see] the rhino?
 And [see] that hill over there?
 And something to [drink]?
 And sugar?
@@ -160,13 +160,13 @@ And tonight?
 And [were] you slow?
 And what brings you to Australia?
 and what else?
-And when you [get] off, what do you [say]?
+And when you [get] off, what [do] you [say]?
 And where [are] you from?
-And where are you [going] next?
-And where are you [going] today?
+And where [are] you [going] next?
+And where [are] you [going] today?
 And where [are] you off to next?
-And where did you [go] today?
-And where do you [change] trains?
+And where [did] you [go] today?
+And where [do] you [change] trains?
 And where [will] you [stay] in Nairobi?
 And where [would] you [like] to [eat]?
 And which tea [would] you [like] today?
@@ -175,14 +175,14 @@ And you [kept] [walking]?
 And you [pay] by card, or with cash?
 And you [used] the reef-safe sunscreen?
 And you, [are] you warm enough?
-And you, did you [walk] again?
-And you, do you [miss] home?
+And you, [did] you [walk] again?
+And you, [do] you [miss] home?
 And you, [have] you [seen] the Opera House?
-And you, if you don't [mind]?
+And you, if you [don't] [mind]?
 And you, what [will] you [miss] about Singapore?
 And you, what [will] you [remember] most from here?
-And you, where are you [going] today?
-And you, where did you [go] yesterday?
+And you, where [are] you [going] today?
+And you, where [did] you [go] yesterday?
 And you?
 And your eggs?
 And your friend?
@@ -212,7 +212,7 @@ Any water bottles?
 Anyone [say] taxi, taxi to you this time?
 Anything else before you [go]?
 Anything else for you?
-Anything else I can [do] for you?
+Anything else I [can] [do] for you?
 Anything else?
 Anything fragile in there?
 Anything [made] of glass?
@@ -231,19 +231,19 @@ Anything you [need]?
 [Are] you a strong swimmer?
 [Are] you a student?
 [Are] you all right?
-Are you [checking] out today?
-Are you [checking] out?
+[Are] you [checking] out today?
+[Are] you [checking] out?
 [Are] you cold?
-Are you [enjoying] Doha?
+[Are] you [enjoying] Doha?
 [Are] you [finished]?
-Are you [flying] home soon?
-Are you [flying] to Doha too?
-Are you [flying] today?
-Are you [going] around the world?
-Are you [going] by matatu?
-Are you [going] to Rome?
-Are you [going] to [swim] now, or [rest] under the umbrella first?
-Are you [going] to the city?
+[Are] you [flying] home soon?
+[Are] you [flying] to Doha too?
+[Are] you [flying] today?
+[Are] you [going] around the world?
+[Are] you [going] by matatu?
+[Are] you [going] to Rome?
+[Are] you [going] to [swim] now, or [rest] under the umbrella first?
+[Are] you [going] to the city?
 [Are] you happy, my friends?
 [Are] you here for a show, or just for the view?
 [Are] you here for a tax refund?
@@ -253,31 +253,31 @@ Are you [going] to the city?
 [Are] you here on holiday?
 [Are] you hungry?
 [Are] you in the line for the keyhole?
-Are you [leaving] Hawaii soon?
-Are you [leaving] Kenya today?
-Are you [leaving] soon?
-Are you [looking] for a watch?
-Are you [looking] for someone?
-Are you [looking] for something special?
-Are you [looking] for the lounge?
-Are you [looking] for your flight?
+[Are] you [leaving] Hawaii soon?
+[Are] you [leaving] Kenya today?
+[Are] you [leaving] soon?
+[Are] you [looking] for a watch?
+[Are] you [looking] for someone?
+[Are] you [looking] for something special?
+[Are] you [looking] for the lounge?
+[Are] you [looking] for your flight?
 [Are] you lost?
 [Are] you OK?
 [Are] you okay with stairs?
 [Are] you okay?
 [Are] you on holiday?
 [Are] you on this flight?
-Are you [ordering]?
+[Are] you [ordering]?
 [Are] you ready?
-Are you [staying] long in New York?
-Are you [staying] long in Zurich?
-Are you [staying] near here?
+[Are] you [staying] long in New York?
+[Are] you [staying] long in Zurich?
+[Are] you [staying] near here?
 [Are] you sure, my dear?
 [Are] you the passengers for the hotel?
-Are you [traveling] alone?
-Are you [traveling]?
-Are you [visiting] London?
-Are you [waiting] for a bus too?
+[Are] you [traveling] alone?
+[Are] you [traveling]?
+[Are] you [visiting] London?
+[Are] you [waiting] for a bus too?
 [Are] you warm enough?
 Around the world?
 At night?
@@ -324,37 +324,37 @@ Brooklyn Bridge?
 Burned?
 Busy?
 But a freddo like mine?
-But can we [take] photos here?
+But [can] we [take] photos here?
 But [come] back early, okay?
 But fixed price [is] better, no?
 But I [saw] you here before, right?
 But not the traffic, right?
-But [tell] me, do you [miss] home?
+But [tell] me, [do] you [miss] home?
 But [was] that my family?
 But why [are] you still here?
 But with those bags?
 By hand?
 By the window again, and more Vegemite?
 Cacilhas again?
-Can I [come] with you?
-Can I [give] it some of my biscuit?
-Can I [give] some to the peacock?
-Can I [have] the last four digits of your phone number?
-Can I [have] your passport and your ticket?
-Can I [help] you?
-Can I [help]?
-Can I [message] you the name of my next song?
-Can I [message] you when the chicken rice [is] hot?
-Can I [message] you when the next pot [is] ready?
-Can I [message] you when you [get] to the next city?
-Can I [pay] by card?
-Can I [pay] with M-Pesa?
-Can I [see] your passport?
-Can I [see] your passports, please?
-Can I [try] this one?
-Can I [wear] one too?
-Can we [drink] it?
-Can we [pay] with them?
+[Can] I [come] with you?
+[Can] I [give] it some of my biscuit?
+[Can] I [give] some to the peacock?
+[Can] I [have] the last four digits of your phone number?
+[Can] I [have] your passport and your ticket?
+[Can] I [help] you?
+[Can] I [help]?
+[Can] I [message] you the name of my next song?
+[Can] I [message] you when the chicken rice [is] hot?
+[Can] I [message] you when the next pot [is] ready?
+[Can] I [message] you when you [get] to the next city?
+[Can] I [pay] by card?
+[Can] I [pay] with M-Pesa?
+[Can] I [see] your passport?
+[Can] I [see] your passports, please?
+[Can] I [try] this one?
+[Can] I [wear] one too?
+[Can] we [drink] it?
+[Can] we [pay] with them?
 [Can] you [believe] it?
 [Can] you [carry] me?
 [Can] you [eat] Thai food?
@@ -424,286 +424,286 @@ Correct?
 Cream cheese on it?
 [Crossing] today?
 Deal?
-Did I [get] it right?
-Did I [sleep] long?
-Did it [help]?
-Did my adapter [work] for you?
-Did people [smile] when you [said] obrigado?
-Did someone just [offer] you a ride?
-Did the ATM [work] for you?
-Did the bus [get] you to Santa Claus Village?
-Did the coin [work]?
-Did the fish [come] [close] last time?
-Did the flowers [smell] sweet on your trip?
-Did the music [stay] with you?
-Did the pans [work] okay?
-Did the tins [travel] well in your suitcase?
-Did you [book] the telescope tour?
-Did you [catch] that announcement?
-Did you [change] your mind up here?
-Did you [choose] a stall yet?
-Did you [climb] Lycabettus?
-Did you [climb] the old hill?
-Did you [come] by train?
-Did you [come] far?
-Did you [come] out from the city?
-Did you [cook] something?
-Did you [eat] this last time, too?
-Did you [enjoy] the hula?
-Did you [enjoy] your stay?
-Did you [enjoy] your time here?
-Did you [fill] your water bottle this time?
-Did you [find] anything nice to [take] home?
-Did you [find] the quiet area at the back?
-did you [find] them?
-Did you [find] your spot last time?
-Did you [find] your train on the board?
-Did you [fly] here from Japan?
-Did you [forget] something?
-Did you [get] a nice photo with our lions?
-Did you [get] it?
-Did you [get] sunburned?
-Did you [get] your bags?
-did you [get] your mountains?
-Did you [give] it some fish?
-Did you [go] to the Acropolis, like I [said]?
-Did you [go] to the beach yesterday?
-Did you [go] to the concert last night, too?
-Did you [go] to the concert last night?
-Did you [go] up to the castle?
-Did you [have] a good day?
-Did you [hear] Big Ben [ring]?
-Did you [hear] the announcement just now?
-Did you [hear] the announcement?
-Did you [hear] the ukulele music, too?
-Did you [keep] your bags close?
-Did you [keep] your distance?
-Did you [know]?
-Did you [learn] any Hawaiian words?
-Did you [learn] Swahili words too?
-Did you [like] it?
-Did you [like] the gallery?
-Did you [like] the house last time?
-Did you [like] the room you [picked]?
-Did you [look] at the sky?
-Did you [look] closely?
-did you [look] up?
-Did you [love] it?
-Did you [make] it to Brooklyn last time?
-Did you [make] it to the ocean pool at Bronte?
-did you [make] it up Diamond Head?
-Did you [make] one?
-Did you [meet] the real ones here?
-Did you [pack] it yourself?
-Did you [put] your details in the app?
-Did you [register] at the machine?
-Did you [remember] the Red Line?
-Did you [remember] to [tap] off last time?
-Did you [ride] the yellow tram?
-Did you [save] your pie?
-Did you [see] any kangaroos?
-Did you [see] its big teeth?
-Did you [see] that yellow and blue fish?
-Did you [see] the animals in Nairobi National Park?
-Did you [see] the colourful houses?
-Did you [see] the northern lights?
-Did you [see] the sea?
-Did you [see] them up close?
-Did you [see]?
-Did you [send] pictures home?
-Did you [sleep] well?
-Did you [start] a short book?
-Did you [stay] last time?
-Did you [take] that walk along the river?
-Did you [tell] them a friend [sent] you?
-Did you [try] it?
-Did you [try] the husky ride, too?
-Did you [walk] across the bridge?
-Did you [walk] around the neighborhood?
-Did you [walk] to Sachsenhausen last time, like I [said]?
-Did you [walk] up?
-Did you [win]?
-Did you?
-Did your clock photo [come] out well?
-Did your friend [like] the gift?
-Did your friend [sit] on a roof there too?
-Did your hair [dry] after the waterfall?
-Did your little friend [throw] one?
-Did your little friend [try] last time?
+[Did] I [get] it right?
+[Did] I [sleep] long?
+[Did] it [help]?
+[Did] my adapter [work] for you?
+[Did] people [smile] when you [said] obrigado?
+[Did] someone just [offer] you a ride?
+[Did] the ATM [work] for you?
+[Did] the bus [get] you to Santa Claus Village?
+[Did] the coin [work]?
+[Did] the fish [come] [close] last time?
+[Did] the flowers [smell] sweet on your trip?
+[Did] the music [stay] with you?
+[Did] the pans [work] okay?
+[Did] the tins [travel] well in your suitcase?
+[Did] you [book] the telescope tour?
+[Did] you [catch] that announcement?
+[Did] you [change] your mind up here?
+[Did] you [choose] a stall yet?
+[Did] you [climb] Lycabettus?
+[Did] you [climb] the old hill?
+[Did] you [come] by train?
+[Did] you [come] far?
+[Did] you [come] out from the city?
+[Did] you [cook] something?
+[Did] you [eat] this last time, too?
+[Did] you [enjoy] the hula?
+[Did] you [enjoy] your stay?
+[Did] you [enjoy] your time here?
+[Did] you [fill] your water bottle this time?
+[Did] you [find] anything nice to [take] home?
+[Did] you [find] the quiet area at the back?
+[did] you [find] them?
+[Did] you [find] your spot last time?
+[Did] you [find] your train on the board?
+[Did] you [fly] here from Japan?
+[Did] you [forget] something?
+[Did] you [get] a nice photo with our lions?
+[Did] you [get] it?
+[Did] you [get] sunburned?
+[Did] you [get] your bags?
+[did] you [get] your mountains?
+[Did] you [give] it some fish?
+[Did] you [go] to the Acropolis, like I [said]?
+[Did] you [go] to the beach yesterday?
+[Did] you [go] to the concert last night, too?
+[Did] you [go] to the concert last night?
+[Did] you [go] up to the castle?
+[Did] you [have] a good day?
+[Did] you [hear] Big Ben [ring]?
+[Did] you [hear] the announcement just now?
+[Did] you [hear] the announcement?
+[Did] you [hear] the ukulele music, too?
+[Did] you [keep] your bags close?
+[Did] you [keep] your distance?
+[Did] you [know]?
+[Did] you [learn] any Hawaiian words?
+[Did] you [learn] Swahili words too?
+[Did] you [like] it?
+[Did] you [like] the gallery?
+[Did] you [like] the house last time?
+[Did] you [like] the room you [picked]?
+[Did] you [look] at the sky?
+[Did] you [look] closely?
+[did] you [look] up?
+[Did] you [love] it?
+[Did] you [make] it to Brooklyn last time?
+[Did] you [make] it to the ocean pool at Bronte?
+[did] you [make] it up Diamond Head?
+[Did] you [make] one?
+[Did] you [meet] the real ones here?
+[Did] you [pack] it yourself?
+[Did] you [put] your details in the app?
+[Did] you [register] at the machine?
+[Did] you [remember] the Red Line?
+[Did] you [remember] to [tap] off last time?
+[Did] you [ride] the yellow tram?
+[Did] you [save] your pie?
+[Did] you [see] any kangaroos?
+[Did] you [see] its big teeth?
+[Did] you [see] that yellow and blue fish?
+[Did] you [see] the animals in Nairobi National Park?
+[Did] you [see] the colourful houses?
+[Did] you [see] the northern lights?
+[Did] you [see] the sea?
+[Did] you [see] them up close?
+[Did] you [see]?
+[Did] you [send] pictures home?
+[Did] you [sleep] well?
+[Did] you [start] a short book?
+[Did] you [stay] last time?
+[Did] you [take] that walk along the river?
+[Did] you [tell] them a friend [sent] you?
+[Did] you [try] it?
+[Did] you [try] the husky ride, too?
+[Did] you [walk] across the bridge?
+[Did] you [walk] around the neighborhood?
+[Did] you [walk] to Sachsenhausen last time, like I [said]?
+[Did] you [walk] up?
+[Did] you [win]?
+[Did] you?
+[Did] your clock photo [come] out well?
+[Did] your friend [like] the gift?
+[Did] your friend [sit] on a roof there too?
+[Did] your hair [dry] after the waterfall?
+[Did] your little friend [throw] one?
+[Did] your little friend [try] last time?
 Different from the airport?
-Do human legs [get] tired too?
-Do we [need] to [book]?
-Do we [tap] off too?
-Do you [cook] at home, in Japan?
-Do you [cook] at home, too?
-Do you [drink] coffee in the morning in Japan?
-Do you [eat] meat?
-Do you ever [do] yoga?
-Do you [follow] football?
-Do you [have] a bigger one?
-Do you [have] a booking with us?
-Do you [have] a booking?
-Do you [have] a bottle?
-Do you [have] a dog, too?
-Do you [have] a dog?
-Do you [have] a hat for a small child?
-Do you [have] a pen?
-Do you [have] a phone?
-Do you [have] a place to [sleep] tonight?
-Do you [have] a question about your refund?
-Do you [have] a question?
-Do you [have] a reservation?
-Do you [have] a return ticket, or a ticket to your next country?
-Do you [have] a smaller one?
-Do you [have] a ticket to [leave] Kenya?
-Do you [have] a usual, too?
-Do you [have] a warm coat?
-Do you [have] a warm hat?
-Do you [have] any food or plants with you?
-Do you [have] any fruit, meat, or milk products?
-Do you [have] any pain anywhere?
-Do you [have] any pets at home?
-Do you [have] any questions?
-Do you [have] any?
-Do you [have] anything to [declare] today?
-Do you [have] anything to [declare]?
-Do you [have] boots?
-Do you [have] brothers or sisters?
-Do you [have] enough time before your flight?
-Do you [have] family in Japan?
-Do you [have] goods for a tax refund?
-Do you [have] long winters in Japan?
-Do you [have] one?
-Do you [have] something to [wear]?
-Do you [have] sunscreen?
-Do you [have] the shop's form?
-Do you [have] the ticket?
-Do you [have] them with you?
-Do you [have] this basket in blue?
-Do you [have] this sweater in a smaller size?
-Do you [have] time to [relax]?
-Do you [have] your card?
-Do you [have] your digital arrival card?
-Do you [have] your eTA for Kenya?
-Do you [have] your passport with you?
-Do you [have] your tickets for today?
-Do you [hear] that?
-Do you [know] fado?
-Do you [know] the answer to shukran?
-Do you [know] the name of the Wi-Fi here?
-Do you [know] the old Australian way to [say] goodbye?
-Do you [know] the secret of this spot?
-Do you [know] the story of this stone face?
-Do you [know] the story?
-Do you [know] the two big groups of airlines?
-Do you [know] the way to Souq Waqif?
-Do you [know] these giants?
-Do you [know] this area?
-Do you [know] this system?
-Do you [know] what to [write]?
-Do you [know] where exit one [is]?
-Do you [know] where you [are]?
-Do you [know] who this bear [is]?
-Do you [know] why we [have] tea and cakes in the afternoon?
-Do you [like] cats?
-Do you [like] chocolate?
-Do you [like] coffee?
-Do you [like] [hiking]?
-Do you [like] it spicy, or not too spicy?
-Do you [like] it?
-Do you [like] music?
-Do you [like] my lantern?
-Do you [like] red?
-Do you [like] sweet things?
-Do you [like] the lamp?
-Do you [like] the red one, or the blue one?
-Do you [like] them?
-Do you [like] [walking]?
-Do you [like] winter sports?
-Do you [love] it?
-Do you [mind] if I [put] my bag here?
-Do you [miss] it?
-Do you [need] a SIM card?
-Do you [need] a taxi to the station?
-Do you [need] a taxi?
-Do you [need] anything else?
-Do you [need] anything?
-Do you [need] help with your bags, or just the way?
-Do you [need] some help?
-Do you [need] Wi-Fi?
-Do you [prefer] the sea or the mountains?
-do you [remember] the word?
-do you [remember]?
-Do you [see] the little mice around Ganesha?
-Do you [see] the signal bars now?
-Do you [see] the signal?
-Do you [see] the tall building with the tower?
-Do you [smell] that?
-Do you [speak] any Greek?
-Do you [speak] English?
-Do you still [like] them?
-Do you [take] the subway?
-Do you [walk] a lot in Japan?
-Do you [want] a paper boarding pass, or one on your phone?
-Do you [want] a seat reservation?
-Do you [want] an umbrella and two chairs?
-Do you [want] data for seven days?
-Do you [want] it a little stronger, or a little softer?
-Do you [want] it in the dining room, or in your room?
-Do you [want] it strong, or softer?
-Do you [want] it with ice, or no ice?
-Do you [want] me to [show] you the way, or [will] you [follow] the signs?
-Do you [want] music, or quiet?
-Do you [want] one, too?
-Do you [want] one?
-Do you [want] seats near the front, or anywhere?
-Do you [want] something to [eat]?
-Do you [want] the air conditioner on?
-Do you [want] the bus, or the private van?
-Do you [want] the metro, or the suburban train?
-Do you [want] the names of the other fish too?
-Do you [want] the printed times, or the app?
-Do you [want] to [buy] here, or [go] to the other booth?
-Do you [want] to [change] money?
-Do you [want] to [check] it now, or later?
-Do you [want] to [climb], or [look] from here?
-Do you [want] to [cook], or just [buy] some fruit?
-Do you [want] to [go] out, or [stay] in the airport?
-Do you [want] to [hear] it, or [join] my tour?
-Do you [want] to [leave] now, or [keep] your bags here for a while?
-Do you [want] to [leave] your bag?
-Do you [want] to [leave] your bags with us?
-Do you [want] to [leave] your suitcases here?
-Do you [want] to [look] closely, or [take] a photo?
-Do you [want] to [restart] the phone, or [check] the settings together?
-Do you [want] to [see] any room again before you [decide]?
-Do you [want] to [see] the giants' side, or the gods' side?
-Do you [want] to [see] the northern lights?
-Do you [want] to [see] them, or [rest] in the shade first?
-Do you [want] to [sit] here, or [look] around the airport?
-Do you [want] to [stay] dry, or do you [want] her to [splash] us?
-Do you [want] to [take] a photo?
-Do you [want] to [take] a video, or just [watch]?
-Do you [want] to [take] the metro, or do you [need] a taxi?
-Do you [want] to [throw] one too?
-Do you [want] to [touch] it, or just [stand] next to it?
-Do you [want] to [try] it?
-Do you [want] to [use] my fan?
-Do you [want] to [wait], or [ask] how long?
-Do you [want] to [walk] along the beach road, or [sit] on the sand and [watch]?
-Do you [want] to [walk] inside, or [look] at it from the sea side?
-Do you [want] to [walk] there now, or [wait] for the announcement?
-Do you [want] to [walk], or shall I [show] you the way?
-Does it [have] a wish?
-Does it [remind] you of somewhere?
-Does it [taste] good today, too?
-Does the name [match]?
-Does your friend [like] [shopping]?
-Does your friend [like] the beach, or the city?
-Doesn't it?
+[Do] human legs [get] tired too?
+[Do] we [need] to [book]?
+[Do] we [tap] off too?
+[Do] you [cook] at home, in Japan?
+[Do] you [cook] at home, too?
+[Do] you [drink] coffee in the morning in Japan?
+[Do] you [eat] meat?
+[Do] you ever [do] yoga?
+[Do] you [follow] football?
+[Do] you [have] a bigger one?
+[Do] you [have] a booking with us?
+[Do] you [have] a booking?
+[Do] you [have] a bottle?
+[Do] you [have] a dog, too?
+[Do] you [have] a dog?
+[Do] you [have] a hat for a small child?
+[Do] you [have] a pen?
+[Do] you [have] a phone?
+[Do] you [have] a place to [sleep] tonight?
+[Do] you [have] a question about your refund?
+[Do] you [have] a question?
+[Do] you [have] a reservation?
+[Do] you [have] a return ticket, or a ticket to your next country?
+[Do] you [have] a smaller one?
+[Do] you [have] a ticket to [leave] Kenya?
+[Do] you [have] a usual, too?
+[Do] you [have] a warm coat?
+[Do] you [have] a warm hat?
+[Do] you [have] any food or plants with you?
+[Do] you [have] any fruit, meat, or milk products?
+[Do] you [have] any pain anywhere?
+[Do] you [have] any pets at home?
+[Do] you [have] any questions?
+[Do] you [have] any?
+[Do] you [have] anything to [declare] today?
+[Do] you [have] anything to [declare]?
+[Do] you [have] boots?
+[Do] you [have] brothers or sisters?
+[Do] you [have] enough time before your flight?
+[Do] you [have] family in Japan?
+[Do] you [have] goods for a tax refund?
+[Do] you [have] long winters in Japan?
+[Do] you [have] one?
+[Do] you [have] something to [wear]?
+[Do] you [have] sunscreen?
+[Do] you [have] the shop's form?
+[Do] you [have] the ticket?
+[Do] you [have] them with you?
+[Do] you [have] this basket in blue?
+[Do] you [have] this sweater in a smaller size?
+[Do] you [have] time to [relax]?
+[Do] you [have] your card?
+[Do] you [have] your digital arrival card?
+[Do] you [have] your eTA for Kenya?
+[Do] you [have] your passport with you?
+[Do] you [have] your tickets for today?
+[Do] you [hear] that?
+[Do] you [know] fado?
+[Do] you [know] the answer to shukran?
+[Do] you [know] the name of the Wi-Fi here?
+[Do] you [know] the old Australian way to [say] goodbye?
+[Do] you [know] the secret of this spot?
+[Do] you [know] the story of this stone face?
+[Do] you [know] the story?
+[Do] you [know] the two big groups of airlines?
+[Do] you [know] the way to Souq Waqif?
+[Do] you [know] these giants?
+[Do] you [know] this area?
+[Do] you [know] this system?
+[Do] you [know] what to [write]?
+[Do] you [know] where exit one [is]?
+[Do] you [know] where you [are]?
+[Do] you [know] who this bear [is]?
+[Do] you [know] why we [have] tea and cakes in the afternoon?
+[Do] you [like] cats?
+[Do] you [like] chocolate?
+[Do] you [like] coffee?
+[Do] you [like] [hiking]?
+[Do] you [like] it spicy, or not too spicy?
+[Do] you [like] it?
+[Do] you [like] music?
+[Do] you [like] my lantern?
+[Do] you [like] red?
+[Do] you [like] sweet things?
+[Do] you [like] the lamp?
+[Do] you [like] the red one, or the blue one?
+[Do] you [like] them?
+[Do] you [like] [walking]?
+[Do] you [like] winter sports?
+[Do] you [love] it?
+[Do] you [mind] if I [put] my bag here?
+[Do] you [miss] it?
+[Do] you [need] a SIM card?
+[Do] you [need] a taxi to the station?
+[Do] you [need] a taxi?
+[Do] you [need] anything else?
+[Do] you [need] anything?
+[Do] you [need] help with your bags, or just the way?
+[Do] you [need] some help?
+[Do] you [need] Wi-Fi?
+[Do] you [prefer] the sea or the mountains?
+[do] you [remember] the word?
+[do] you [remember]?
+[Do] you [see] the little mice around Ganesha?
+[Do] you [see] the signal bars now?
+[Do] you [see] the signal?
+[Do] you [see] the tall building with the tower?
+[Do] you [smell] that?
+[Do] you [speak] any Greek?
+[Do] you [speak] English?
+[Do] you still [like] them?
+[Do] you [take] the subway?
+[Do] you [walk] a lot in Japan?
+[Do] you [want] a paper boarding pass, or one on your phone?
+[Do] you [want] a seat reservation?
+[Do] you [want] an umbrella and two chairs?
+[Do] you [want] data for seven days?
+[Do] you [want] it a little stronger, or a little softer?
+[Do] you [want] it in the dining room, or in your room?
+[Do] you [want] it strong, or softer?
+[Do] you [want] it with ice, or no ice?
+[Do] you [want] me to [show] you the way, or [will] you [follow] the signs?
+[Do] you [want] music, or quiet?
+[Do] you [want] one, too?
+[Do] you [want] one?
+[Do] you [want] seats near the front, or anywhere?
+[Do] you [want] something to [eat]?
+[Do] you [want] the air conditioner on?
+[Do] you [want] the bus, or the private van?
+[Do] you [want] the metro, or the suburban train?
+[Do] you [want] the names of the other fish too?
+[Do] you [want] the printed times, or the app?
+[Do] you [want] to [buy] here, or [go] to the other booth?
+[Do] you [want] to [change] money?
+[Do] you [want] to [check] it now, or later?
+[Do] you [want] to [climb], or [look] from here?
+[Do] you [want] to [cook], or just [buy] some fruit?
+[Do] you [want] to [go] out, or [stay] in the airport?
+[Do] you [want] to [hear] it, or [join] my tour?
+[Do] you [want] to [leave] now, or [keep] your bags here for a while?
+[Do] you [want] to [leave] your bag?
+[Do] you [want] to [leave] your bags with us?
+[Do] you [want] to [leave] your suitcases here?
+[Do] you [want] to [look] closely, or [take] a photo?
+[Do] you [want] to [restart] the phone, or [check] the settings together?
+[Do] you [want] to [see] any room again before you [decide]?
+[Do] you [want] to [see] the giants' side, or the gods' side?
+[Do] you [want] to [see] the northern lights?
+[Do] you [want] to [see] them, or [rest] in the shade first?
+[Do] you [want] to [sit] here, or [look] around the airport?
+[Do] you [want] to [stay] dry, or [do] you [want] her to [splash] us?
+[Do] you [want] to [take] a photo?
+[Do] you [want] to [take] a video, or just [watch]?
+[Do] you [want] to [take] the metro, or [do] you [need] a taxi?
+[Do] you [want] to [throw] one too?
+[Do] you [want] to [touch] it, or just [stand] next to it?
+[Do] you [want] to [try] it?
+[Do] you [want] to [use] my fan?
+[Do] you [want] to [wait], or [ask] how long?
+[Do] you [want] to [walk] along the beach road, or [sit] on the sand and [watch]?
+[Do] you [want] to [walk] inside, or [look] at it from the sea side?
+[Do] you [want] to [walk] there now, or [wait] for the announcement?
+[Do] you [want] to [walk], or [shall] I [show] you the way?
+[Does] it [have] a wish?
+[Does] it [remind] you of somewhere?
+[Does] it [taste] good today, too?
+[Does] the name [match]?
+[Does] your friend [like] [shopping]?
+[Does] your friend [like] the beach, or the city?
+[Doesn't] it?
 [Doing] the coastal walk?
-Don't [forget] your phone charger, okay?
-Don't [miss] it, okay?
+[Don't] [forget] your phone charger, okay?
+[Don't] [miss] it, okay?
 Drink also?
 [Drive] safely, okay?
 Early check-in?
@@ -756,7 +756,7 @@ Flat whites again, then?
 [Flying] south today?
 [Flying] to Honolulu with us?
 [Flying] today?
-[Follow] the signs, or shall I [show] you?
+[Follow] the signs, or [shall] I [show] you?
 For Diamond Head?
 For family?
 For Lulu?
@@ -772,7 +772,7 @@ Found everything in there?
 Freezing?
 Fresh, yeah?
 From far away?
-From here, the lights [look] like stars, don't they?
+From here, the lights [look] like stars, [don't] they?
 from your lanai?
 Front seats, or back?
 Fruit, meat, or plants?
@@ -781,7 +781,7 @@ Garlic, or chilli?
 Gelato for you?
 [Get] any sleep on the plane?
 [Get] it?
-[Get] lost in the museum, did you?
+[Get] lost in the museum, [did] you?
 Gift bag with that?
 Gift box or plain bag?
 [Go] close, or [stay] back?
@@ -826,7 +826,7 @@ Green curry today?
 Green curry, and no green leaves, right?
 Ha, really?
 Ha, who['s] the lucky person?
-Ha, you're [telling] me to [relax]?
+Ha, you['re] [telling] me to [relax]?
 Half and half again?
 Hands to yourselves last time, I [trust]?
 Happy with it?
@@ -881,7 +881,7 @@ Here, or to [go]?
 Hey, [can] you [take] a photo of me?
 Hey, [could] you [take] a photo of us, please?
 Hey, how you [doing]?
-Hey, last time, did you [drink] it slowly?
+Hey, last time, [did] you [drink] it slowly?
 Hmm, no?
 Hmm, you [think] so?
 Honestly?
@@ -896,27 +896,27 @@ Hotel Plaka, right?
 How about you?
 How about yourself?
 How [are] they in the old streets?
-How are you [finding] the room?
-How are you [going] to the airport?
+How [are] you [finding] the room?
+How [are] you [going] to the airport?
 How [are] you?
 How [are] your legs today?
-How can I [help]?
-How can I [thank] you?
-How do I [pay]?
-How do people [pay] here?
-How do they [feel]?
-How do we [pay]?
-How do we [use] this fountain?
-How do you [feel] now?
-How do you [like] Athens so far?
-How do you [like] Athens?
-How do you [like] Nairobi so far?
-How do you [like] them?
-How do you [like] your eggs?
-How do you [pay], card or cash?
-How do you [want] to [pay]?
-How does it [feel]?
-How does it [taste] today?
+How [can] I [help]?
+How [can] I [thank] you?
+How [do] I [pay]?
+How [do] people [pay] here?
+How [do] they [feel]?
+How [do] we [pay]?
+How [do] we [use] this fountain?
+How [do] you [feel] now?
+How [do] you [like] Athens so far?
+How [do] you [like] Athens?
+How [do] you [like] Nairobi so far?
+How [do] you [like] them?
+How [do] you [like] your eggs?
+How [do] you [pay], card or cash?
+How [do] you [want] to [pay]?
+How [does] it [feel]?
+How [does] it [taste] today?
 How hungry [are] you?
 How [is] it?
 How [is] my Arabic coffee?
@@ -931,7 +931,7 @@ How long [is] your wait?
 How long [will] you [stay]?
 How many people?
 How many tickets, please?
-How much do you [want]?
+How much [do] you [want]?
 How much [is] it?
 How [was] everything today?
 How [was] everything?
@@ -951,7 +951,7 @@ How [will] you [go] back to your hotel?
 How [will] you [pay]?
 How [would] you [like] to [pay]?
 How [would] you [like] your eggs?
-How'd it [go]?
+How['d] it [go]?
 How['s] that coffee?
 How['s] that egg cream?
 How['s] that iced coffee?
@@ -1000,7 +1000,7 @@ Inside, or on the deck?
 Inside, or outside on the deck?
 Interested?
 Into the city?
-is anyone [sitting] here?
+[is] anyone [sitting] here?
 [Is] Doha your final stop today?
 [Is] Doha your first stop?
 [Is] everything all right?
@@ -1012,7 +1012,7 @@ is anyone [sitting] here?
 [Is] it a ticket for the Colosseum?
 [Is] it about a city map, or the bus stop?
 [Is] it cold enough for you?
-Is it [coming] true?
+[Is] it [coming] true?
 [Is] it even better today?
 [Is] it far?
 [Is] it good, the bica?
@@ -1034,7 +1034,7 @@ Is it [coming] true?
 [Is] it this way?
 [Is] it your first time?
 [Is] it yours?
-Is someone [waiting] for you?
+[Is] someone [waiting] for you?
 [Is] that all right for you?
 [Is] that all right?
 [Is] that chair free, too?
@@ -1045,7 +1045,7 @@ Is someone [waiting] for you?
 [Is] that OK?
 [Is] that one yours?
 [Is] that right?
-Is that seat [taken]?
+[Is] that seat [taken]?
 [Is] that strange?
 [Is] that the bagel line?
 [Is] that the carbonara?
@@ -1060,12 +1060,12 @@ Is that seat [taken]?
 [Is] there anything else you [need] for your stay?
 [Is] there anything else?
 [Is] there anything fragile inside?
-[Is] there anything you don't [want]?
+[Is] there anything you [don't] [want]?
 [Is] this a dream?
 [Is] this how humans [do] it?
 [Is] this okay?
 [Is] this seat free?
-Is this suitcase [going] to Rovaniemi too?
+[Is] this suitcase [going] to Rovaniemi too?
 [Is] this the belt for our flight?
 [is] this the train to the north side?
 [Is] this your bag?
@@ -1088,12 +1088,12 @@ Is this suitcase [going] to Rovaniemi too?
 [Is] your family's coffee safe in your bag?
 [Is] your gate far from here?
 [Is] your passport ready?
-Is your phone [working]?
+[Is] your phone [working]?
 [Is] your warm coat still in your bag?
-Is yours [working]?
+[Is] yours [working]?
 [Isn't] it magical?
 [Isn't] it?
-It does, no?
+It [does], no?
 It still [works], yes?
 It['s] like an island, no?
 It['s] lovely after dark, [isn't] it?
@@ -1104,7 +1104,7 @@ Japan?
 Japanese passport?
 Just a little?
 Just a tiny bit?
-Just don't [forget] immigration before the gate, okay?
+Just [don't] [forget] immigration before the gate, okay?
 Just [having] a look?
 Just how you [like] it?
 Just [keep] to your time slot for the entry, okay?
@@ -1117,25 +1117,25 @@ Katong again?
 [Keep] it safe, okay?
 [Keep] your boarding passes with your passports, okay?
 [Keep] your passport and boarding pass with you, okay?
-King, after that, can we [get] more custard tarts?
+King, after that, [can] we [get] more custard tarts?
 King, [are] you asleep?
 King, [are] you scared this time?
 King, [are] you scared?
-King, can I [keep] the receipt this time?
-King, can I [read] a card?
-King, can I [tell] you a secret?
-King, can we [come] up here every day too?
-King, can we [eat] the lemon cake first?
+King, [can] I [keep] the receipt this time?
+King, [can] I [read] a card?
+King, [can] I [tell] you a secret?
+King, [can] we [come] up here every day too?
+King, [can] we [eat] the lemon cake first?
 King, [can] you [take] one for him, too?
-King, did you [take] care of the shop by yourself?
-King, do you [have] your boarding pass?
+King, [did] you [take] care of the shop by yourself?
+King, [do] you [have] your boarding pass?
 King, no ouch today?
 King, one [is] for you?
 King, [remember]?
 King, Vegemite on your toast?
-King, what did you [write] on the postcard?
+King, what [did] you [write] on the postcard?
 King, what if the tiles [break] on the plane?
-King, why do we [need] so much Thai money today?
+King, why [do] we [need] so much Thai money today?
 Koala or kangaroo?
 Kopi O siew dai?
 Kopi or teh?
@@ -1193,23 +1193,23 @@ Mai pen rai?
 Manhattan, right?
 Manhattan?
 Many tickets, yes?
-May I [ask] a few questions about your bags?
-May I [ask] where you['re] from?
-May I [have] your reservation, please?
-May I [have] your room number?
-May I [help] you?
-May I [practice] my English with you?
-May I [see] it?
-May I [see] your boarding pass and passport?
-May I [see] your boarding pass, please?
-May I [see] your boarding pass?
-May I [see] your passport, please?
-May I [see] your passports, please?
-May I [see] your passports?
-May I [see] your reservation?
-May I [see]?
-May I [send] you a little light by message, on a long night?
-May I [send] you a message to [remember] to [breathe]?
+[May] I [ask] a few questions about your bags?
+[May] I [ask] where you['re] from?
+[May] I [have] your reservation, please?
+[May] I [have] your room number?
+[May] I [help] you?
+[May] I [practice] my English with you?
+[May] I [see] it?
+[May] I [see] your boarding pass and passport?
+[May] I [see] your boarding pass, please?
+[May] I [see] your boarding pass?
+[May] I [see] your passport, please?
+[May] I [see] your passports, please?
+[May] I [see] your passports?
+[May] I [see] your reservation?
+[May] I [see]?
+[May] I [send] you a little light by message, on a long night?
+[May] I [send] you a message to [remember] to [breathe]?
 Maybe [take] the tram up today?
 Me?
 Medium sugar again, yes?
@@ -1217,7 +1217,7 @@ Medium sugar, yes?
 Meter?
 Milk chocolate, or dark?
 Mine?
-Mm, what did you [order]?
+Mm, what [did] you [order]?
 More chilli on top, or less?
 More coffee?
 Most popular?
@@ -1232,7 +1232,7 @@ Name for the order?
 Name tag?
 Near here?
 Near the singer, or at the back?
-[Need] a bag, or do you [have] your own?
+[Need] a bag, or [do] you [have] your own?
 [Need] a cart?
 [Need] a hand with something?
 [Need] a hand with that map?
@@ -1297,25 +1297,25 @@ Now, a single ticket, or one for twenty-four hours?
 Now, a window seat, or an aisle seat?
 Now, any fruit, plants, or seeds in your bags?
 Now, [have] you [eaten]?
-Now, how much yen do you [want] to [change]?
+Now, how much yen [do] you [want] to [change]?
 Now, how spicy?
 Now, karak or chapati?
-Now, may I [check] your bag?
+Now, [may] I [check] your bag?
 Now, ragazzi: cone or cup?
 Now, the exit, or the travel center?
 Now, the mastic soap, [remember]?
 Now, the train, or the tram?
 Now, two flat whites for the boat?
-Now, what can I [do] for you today?
+Now, what [can] I [do] for you today?
 Now, what [will] you [tell] them about Lapland at home?
 Now, where [are] you from?
-Now, where do you [want] to [go]?
-Now, which tram do you [need]?
+Now, where [do] you [want] to [go]?
+Now, which tram [do] you [need]?
 Now, [would] you [like] a gift bag?
 Now, [would] you [like] a room with a view, or a quiet room?
 Nuts?
 Oh no, [is] your flight late?
-Oh, and did you [find] that sweet smell at the food stalls?
+Oh, and [did] you [find] that sweet smell at the food stalls?
 Oh, and the Waikiki Trolley?
 Oh, [is] that a wooden giraffe in your bag?
 Oh, the last one?
@@ -1377,14 +1377,14 @@ Pinky promise?
 Plain or pepperoni?
 Plain or veggie cream cheese?
 Plain, or mixed with sparkling water?
-Please, may I [see] it?
+Please, [may] I [see] it?
 Please, please?
 Potatoes and eggs, or beef?
 Pretty good, yeah?
 Pretty quiet, right?
 Pretty, right?
 Pretzels for you?
-Psst, King, did you [know]?
+Psst, King, [did] you [know]?
 Purpose of your visit?
 [Put] it on now, or [keep] it in your bag?
 Questions?
@@ -1406,7 +1406,7 @@ Really?
 Return ticket?
 Right, who['s] next?
 Right?
-Rome always [calls] you back, doesn't it?
+Rome always [calls] you back, [doesn't] it?
 Rome [is] like one big museum, [isn't] it?
 Rome soon, yes?
 Rome?
@@ -1427,7 +1427,7 @@ Same time tomorrow?
 Sardines, or tuna inside this time?
 Sardines, or tuna?
 [Say], '[Could] you [say] that again, please?
-Second, where did you [leave] it?
+Second, where [did] you [leave] it?
 Second?
 [See] any turtles?
 [See] it from the bottom, or from the bridge above?
@@ -1454,21 +1454,21 @@ Second?
 Seeds?
 [Sending] a card?
 Sentosa again?
-Shall I [get] you one, too?
-Shall I [keep] your bags for you?
-Shall I [message] you when a seat by the window [is] free?
-Shall I [message] you when you [are] back in Japan?
-Shall I [put] it in a gift bag?
-Shall I [put] them in a paper bag for you?
-Shall I [show] you another?
-Shall I [show] you where it [is]?
-Shall I [show] you?
-Shall I [take] a photo of you both, or [will] you just [enjoy] the view?
-Shall I [take] a photo of you two?
-Shall I [wrap] it for your friend?
-Shall we [go] together?
-Shall we [say] hello?
-Shall we [talk]?
+[Shall] I [get] you one, too?
+[Shall] I [keep] your bags for you?
+[Shall] I [message] you when a seat by the window [is] free?
+[Shall] I [message] you when you [are] back in Japan?
+[Shall] I [put] it in a gift bag?
+[Shall] I [put] them in a paper bag for you?
+[Shall] I [show] you another?
+[Shall] I [show] you where it [is]?
+[Shall] I [show] you?
+[Shall] I [take] a photo of you both, or [will] you just [enjoy] the view?
+[Shall] I [take] a photo of you two?
+[Shall] I [wrap] it for your friend?
+[Shall] we [go] together?
+[Shall] we [say] hello?
+[Shall] we [talk]?
 [Share] a table, or [wait] for a small one?
 Shave ice today?
 Shiok or not?
@@ -1500,51 +1500,51 @@ So where [will] you [go] today?
 So where['s] the suitcase?
 So why the taxi today?
 So why the worried face now?
-So you don't [live] in London?
+So you [don't] [live] in London?
 So, a flat white, or a long black?
 So, a little Italian now?
 So, a pastel de nata while you [wait]?
 So, a tip for the shows, or a tip for food?
 So, another beach today?
 So, any lights at your hotel?
-So, are you [enjoying] Doha?
-So, are you [going] inside the statue?
-So, are you [going] on to Coogee today?
+So, [are] you [enjoying] Doha?
+So, [are] you [going] inside the statue?
+So, [are] you [going] on to Coogee today?
 So, [check] the screen first, or just [join] the line?
-So, did the postcard [make] it into the red box?
-So, did the sky [show] you something?
-So, did you [find] a turtle?
-So, did you [find] that beautiful beach?
-So, did you [find] your mouse last time?
-So, did you [follow] the smell of coconut?
-So, did you [go] to the beach yesterday?
-So, did you [like] the museum?
-So, did you [make] your flight?
-So, did you [see] the sea?
-So, did you [sit] outside like I [said]?
-So, did you [spot] any whales from the top?
-So, did you [take] a photo, like I [told] you?
-So, did you [think] about it?
-So, did you [try] it?
-So, did you [try] nyama choma?
-So, did you [try] the fountain?
-So, do you [like] Greek food?
+So, [did] the postcard [make] it into the red box?
+So, [did] the sky [show] you something?
+So, [did] you [find] a turtle?
+So, [did] you [find] that beautiful beach?
+So, [did] you [find] your mouse last time?
+So, [did] you [follow] the smell of coconut?
+So, [did] you [go] to the beach yesterday?
+So, [did] you [like] the museum?
+So, [did] you [make] your flight?
+So, [did] you [see] the sea?
+So, [did] you [sit] outside like I [said]?
+So, [did] you [spot] any whales from the top?
+So, [did] you [take] a photo, like I [told] you?
+So, [did] you [think] about it?
+So, [did] you [try] it?
+So, [did] you [try] nyama choma?
+So, [did] you [try] the fountain?
+So, [do] you [like] Greek food?
 So, [driving] around the island, or [staying] in town?
 So, food first, or straight to the gate?
 So, [have] you [been] to the beach yet?
 so, [have] you [found] your color?
-So, how can I [help]?
-So, how do you [want] to [get] to the city?
+So, how [can] I [help]?
+So, how [do] you [want] to [get] to the city?
 So, how long [will] you [stay] in Kenya?
 So, how long?
 So, how many times [will] you [ride] today?
-So, how much do you [want]?
+So, how much [do] you [want]?
 So, how [was] the kitchen?
 So, how [was] the magic carpet?
 So, how [was] your stay?
 So, how [were] the fins and the mask?
 So, how?
-So, how's your trip [going]?
+So, how['s] your trip [going]?
 So, in the end, one museum or more?
 So, [is] it as good as last time?
 So, it['s] time for your flight?
@@ -1561,14 +1561,14 @@ So, the shower now, or a coffee first?
 So, the tower first, or the monastery first?
 So, towers or old town?
 So, Wat Arun?
-So, what are you [going] to [eat]?
-So, what do you [do] back home?
-So, what do you [need] first?
-So, what do you [need]?
-So, what do you [want] first?
-So, what do you [want] to [do] first?
-So, what do you [want] to [do]?
-So, what do you [want]?
+So, what [are] you [going] to [eat]?
+So, what [do] you [do] back home?
+So, what [do] you [need] first?
+So, what [do] you [need]?
+So, what [do] you [want] first?
+So, what [do] you [want] to [do] first?
+So, what [do] you [want] to [do]?
+So, what [do] you [want]?
 So, what kind of show?
 So, what [surprised] you most here?
 So, what [would] you [like]?
@@ -1576,30 +1576,30 @@ So, what['ll] it [be]?
 So, what['s] next?
 So, what['s] the plan?
 So, what['s] your plan today?
-So, where are you [going] now?
-So, where are you [going] on the island?
-So, where are you [going] today?
-So, where are you [headed] next?
-So, where are you [staying] tonight?
-So, where are you [watching] from?
-So, where did you [go] today?
-So, where did you [go] yesterday?
+So, where [are] you [going] now?
+So, where [are] you [going] on the island?
+So, where [are] you [going] today?
+So, where [are] you [headed] next?
+So, where [are] you [staying] tonight?
+So, where [are] you [watching] from?
+So, where [did] you [go] today?
+So, where [did] you [go] yesterday?
 So, where [have] you [been] so far?
 So, where to today?
 So, where to?
 So, where['s] your flight?
-So, which do you [have]?
-So, which do you [like] more, the towers or the old town?
-So, which hat do you [like]?
+So, which [do] you [have]?
+So, which [do] you [like] more, the towers or the old town?
+So, which hat [do] you [like]?
 So, which kopi for you?
 So, which museum [is] next for you?
 So, which one?
-So, which room do you [prefer]?
-So, which way do I [go]?
+So, which room [do] you [prefer]?
+So, which way [do] I [go]?
 So, who['s] your favorite here?
 So, you [sit] here, or you [stand] at the counter?
 So, you [want] to [try] [surfing] someday?
-So, you're [visiting] Frankfurt?
+So, you['re] [visiting] Frankfurt?
 So, your bag now, or after you [look] around?
 So?
 Some dessert?
@@ -1645,7 +1645,7 @@ Still soft for you?
 Still the best in Sydney?
 Still the best on the block?
 Strange, [isn't] it?
-Strong, but [smiling] a little, too, don't you [think]?
+Strong, but [smiling] a little, too, [don't] you [think]?
 Strong, or softer?
 Suitcases this time, eh?
 Sweet like candy, no?
@@ -1680,8 +1680,8 @@ The box office?
 The chicken or the fish?
 The exit, or the taxis?
 The feet?
-The fish of the day, did you [ask] a taverna?
-The gate didn't [like] you?
+The fish of the day, [did] you [ask] a taverna?
+The gate [didn't] [like] you?
 The green ones?
 The grilled fish in the souq?
 The Knowledge, [remember]?
@@ -1708,7 +1708,7 @@ The songs [stayed] with you, I [think]?
 The table by the lake, like last time?
 The taxi stand, or the train?
 The three plates again, then?
-The times: do you [have] them on paper, or in the app?
+The times: [do] you [have] them on paper, or in the app?
 The tired legs from the temples, yes?
 The usual, I [think]?
 The usual, yes?
@@ -1721,7 +1721,7 @@ The window table again?
 The wooden reindeer people, right?
 The yellow one?
 Then a map?
-Then do you [want] it with rice, or with thin rice noodles?
+Then [do] you [want] it with rice, or with thin rice noodles?
 Then foot massage again?
 Then [keep] [going], or [turn] back?
 Then next time, perhaps?
@@ -1732,8 +1732,8 @@ Then, [sit] inside, or stand outside on the deck?
 Then, [sit] on that bench for a while, or [take] the tram up the rest of the hill?
 Then, [would] you [like] to [start] with the songs, or with the history?
 There?
-They do, don't they?
-They do, no?
+They [do], [don't] they?
+They [do], no?
 They [look] old, right?
 They [remember] you, [see]?
 They['re] beautiful, no?
@@ -1771,7 +1771,7 @@ Too strong?
 Towels for both of you?
 Train tickets?
 Train to the airport, right?
-Travel well, did it?
+Travel well, [did] it?
 Trouble at the gate?
 [Try] the lottery, or [buy] tickets at the box office?
 Twenty?
@@ -1787,7 +1787,7 @@ Under a tree, yeah?
 Underground quick enough?
 Up here again?
 Up there?
-Upstairs at the front, I'd [guess]?
+Upstairs at the front, I['d] [guess]?
 Upstairs or downstairs today?
 [Using] SmartGate today?
 Very smooth, [remember]?
@@ -1802,7 +1802,7 @@ Wait, [is] our plastic bag OK in Kenya?
 [Waiting] for this flight?
 [Walk] around, or [sit] on a bench?
 [Walk] in the garden, or [go] to the gate early?
-[Walk], or shall I [show] you the way?
+[Walk], or [shall] I [show] you the way?
 [Walk], or [take] the shuttle?
 [Want] a bag for those?
 [Want] a cup?
@@ -1858,7 +1858,7 @@ Water for the table?
 Water, lemonade, fresh orange juice?
 Water, or something warm?
 Water?
-We [came] so far, but should we [go] back already?
+We [came] so far, but [should] we [go] back already?
 We [met] at the lounge in Nairobi, right?
 Well, it['s] a lovely day, [isn't] it?
 Well?
@@ -1868,39 +1868,39 @@ What about you?
 What about your bags?
 What [are] the rules?
 What [are] these?
-What are you [having] today?
-What are you [having]?
+What [are] you [having] today?
+What [are] you [having]?
 What brings you here?
-What can I [bring] you?
-What can I [do] for you?
-What can I [get] for you?
-What can I [get] you, tourist?
-What can I [get] you?
-What did you [like] more?
-What did you [see] in Doha?
-What did you [see]?
-What do people usually [buy] here?
-What do we [say]?
-What do you [do] back home?
-What do you [do] before you [walk] to the gate?
-What do you [do] in Japan?
-What do you [feel] like?
-What do you [feel]?
-What do you [like]?
-What do you [need]?
-What do you [reckon]?
-What do you [recommend]?
-What do you [think]?
-What do you [want] to [do]?
-What do you [want] to [drink]?
-What do you [want] to [know]?
-What do you [want] to [see]?
-What do you [want] today?
-What do you [want]?
-What do you [wish] for your trip?
-What does she [cook]?
-What does that [mean]?
-What does your suitcase [look] like?
+What [can] I [bring] you?
+What [can] I [do] for you?
+What [can] I [get] for you?
+What [can] I [get] you, tourist?
+What [can] I [get] you?
+What [did] you [like] more?
+What [did] you [see] in Doha?
+What [did] you [see]?
+What [do] people usually [buy] here?
+What [do] we [say]?
+What [do] you [do] back home?
+What [do] you [do] before you [walk] to the gate?
+What [do] you [do] in Japan?
+What [do] you [feel] like?
+What [do] you [feel]?
+What [do] you [like]?
+What [do] you [need]?
+What [do] you [reckon]?
+What [do] you [recommend]?
+What [do] you [think]?
+What [do] you [want] to [do]?
+What [do] you [want] to [drink]?
+What [do] you [want] to [know]?
+What [do] you [want] to [see]?
+What [do] you [want] today?
+What [do] you [want]?
+What [do] you [wish] for your trip?
+What [does] she [cook]?
+What [does] that [mean]?
+What [does] your suitcase [look] like?
 What else?
 What [is] it?
 What [is] the purpose of your visit?
@@ -1909,7 +1909,7 @@ What [is] this?
 What [is] your favorite food here?
 What kind of cream cheese?
 What kind of food?
-What should we [do]?
+What [should] we [do]?
 What size?
 What [takes] your fancy?
 What [was] your best memory of Lapland?
@@ -1942,40 +1942,40 @@ What['s] this long thing?
 What['s] up?
 What['s] your favorite spot?
 what['s] your price?
-When do you [go] back?
-When do you [go] home?
-When do you [want] to [go]?
+When [do] you [go] back?
+When [do] you [go] home?
+When [do] you [want] to [go]?
 When the lights [came] on?
 When [will] you [come] back for it?
-Where are you [flying] next?
-Where are you [flying] today?
+Where [are] you [flying] next?
+Where [are] you [flying] today?
 Where [are] you from?
-Where are you [going] after Lisbon?
-Where are you [going] after the sunset?
-Where are you [going] next in the city?
-Where are you [going] today?
-Where are you [going]?
-Where are you [headed]?
+Where [are] you [going] after Lisbon?
+Where [are] you [going] after the sunset?
+Where [are] you [going] next in the city?
+Where [are] you [going] today?
+Where [are] you [going]?
+Where [are] you [headed]?
 Where [are] you off to?
-Where are you [traveling] today?
-Where are you [walking] today?
-Where did you [buy] it?
-Where did you [get] it?
-Where did you [go] today?
-Where did you [go] yesterday?
-where did you [walk] since last time?
-Where do we [buy] a subway card?
-Where do you [call] home?
-Where do you [come] from?
-Where do you [eat] there?
-Where do you [go] next?
-Where do you [look]?
-Where do you [want] to [eat]?
-Where do you [want] to [start]?
-Where does the tray [go]?
+Where [are] you [traveling] today?
+Where [are] you [walking] today?
+Where [did] you [buy] it?
+Where [did] you [get] it?
+Where [did] you [go] today?
+Where [did] you [go] yesterday?
+where [did] you [walk] since last time?
+Where [do] we [buy] a subway card?
+Where [do] you [call] home?
+Where [do] you [come] from?
+Where [do] you [eat] there?
+Where [do] you [go] next?
+Where [do] you [look]?
+Where [do] you [want] to [eat]?
+Where [do] you [want] to [start]?
+Where [does] the tray [go]?
 Where [have] you [been] so far?
 Where [have] you [come] from?
-Where should I [put] them?
+Where [should] I [put] them?
 Where to next?
 Where to now?
 Where to this time?
@@ -1995,33 +1995,33 @@ Where['s] yours?
 Which airline?
 Which beach today?
 Which car [is] it?
-Which card did you [use]?
-Which color do you [like] best?
-Which color do you [like]?
-Which do you [like]?
-Which do you [need]?
-Which do you [prefer]?
-Which do you [want]?
+Which card [did] you [use]?
+Which color [do] you [like] best?
+Which color [do] you [like]?
+Which [do] you [like]?
+Which [do] you [need]?
+Which [do] you [prefer]?
+Which [do] you [want]?
 Which flight [were] you on?
 Which group [are] you in?
-Which house do you [like]?
-Which light do you [like]?
+Which house [do] you [like]?
+Which light [do] you [like]?
 Which line [was] it?
 Which main dish?
-Which neighborhood do you [like] most?
-Which one did you [need] here?
-Which one do you [need] first?
-Which one do you [need]?
-Which one do you [want]?
+Which neighborhood [do] you [like] most?
+Which one [did] you [need] here?
+Which one [do] you [need] first?
+Which one [do] you [need]?
+Which one [do] you [want]?
 Which one [is] it?
 Which one [would] you [like]?
 Which one?
 Which pasta [would] you [like]?
-Which pose do you [want]?
-Which stop do you [need]?
+Which pose [do] you [want]?
+Which stop [do] you [need]?
 Which terminal [are] you in?
-Which terminal are you [looking] for?
-Which terminal do you [need]?
+Which terminal [are] you [looking] for?
+Which terminal [do] you [need]?
 Which terminal [is] your flight from?
 Which train [was] it?
 Which two flavors?
@@ -2030,13 +2030,13 @@ which way [is] up?
 Which [will] you [do]?
 Which [would] you [like] to [taste]?
 Who [are] they for?
-Who doesn't?
+Who [doesn't]?
 Who['s] it for this time?
 Who['s] the card for?
 Who['s] the gift for?
 Whoa, already [moving]?
-Why are you [visiting] Finland?
-Why are you [visiting] Greece?
+Why [are] you [visiting] Finland?
+Why [are] you [visiting] Greece?
 Why not [eat] inside, where the birds [can't] [get] you?
 Why not?
 Why?
@@ -2099,7 +2099,7 @@ You all right?
 You [called] me on the app?
 You [came] back for Pooh and his friends?
 You [came] for the view, right?
-You [can] [see] the whole city from here, can't you?
+You [can] [see] the whole city from here, [can't] you?
 You [climbed] the tower?
 You [found] it?
 You [found] the English songs last time?
@@ -2132,15 +2132,15 @@ You [want] to [go] around the world?
 You [want] to [look] too?
 You [want] to [try] some?
 You [want] to [try] something?
-You were [thinking] about it, yes?
+You [were] [thinking] about it, yes?
 You?
 You['ll] [need] your boarding pass at the counter, okay?
 You['re] back for the cappuccino, right?
 You['re] from Japan, right?
-You're [leaving] Athens?
-You're [leaving] Rome?
-You're [looking] at the three houses with the stepped roofs, yes?
-You're [looking] at the yellow tram, no?
+You['re] [leaving] Athens?
+You['re] [leaving] Rome?
+You['re] [looking] at the three houses with the stepped roofs, yes?
+You['re] [looking] at the yellow tram, no?
 You['re] not from here, right?
 You['re] still here?
 You['re] sure?
@@ -2157,7 +2157,7 @@ Your flight [is] later today, yes?
 Your flight [is] later, right?
 Your flight's later, right?
 Your friend?
-Your gate does not [open]?
+Your gate [does] not [open]?
 Your glove?
 Your last ride?
 Your last stop?

@@ -116,9 +116,10 @@ ok("keep') == 'hnd1'" in src or "['keep'] == 'hnd1'" in src, 'R4 データ: 場�
 ok("' わすれもの：あおい しっぽの きの ひこうき'" in read('tour-src/build.py'), 'B1 カバンの記録「ひろった/かえした わすれもの：あおい しっぽの きの ひこうき」')
 pages = []
 for dp, dn, fn in os.walk(os.path.join(root, 'tour')):
-    if 'index.html' in fn and 'ルルの カバンの きろくちょう' in open(os.path.join(dp, 'index.html'), encoding='utf-8').read():
+    if 'index.html' in fn and "sSec('ルルのカバン')" in open(os.path.join(dp, 'index.html'), encoding='utf-8').read():   # 段の名前: 2027-01-02 キング「ルルのカバン」だけに変える(もとは「ルルの カバンの きろくちょう」)
         pages.append(os.path.join(dp, 'index.html'))   # ゲームのページだけ(maptest などの試しのページは除く)
 ok(len(pages) == 15, 'B2 ゲームのページは15', len(pages))
+ok(not [q for q in pages if 'きろくちょう' in open(q, encoding='utf-8').read()], 'B2b 設定の段は「ルルのカバン」だけ。前の名前はどのページにも残っていない')
 for pth in pages:
     t = open(pth, encoding='utf-8').read(); rel = os.path.relpath(pth, root)
     ok('わすれもの：あおい しっぽの きの ひこうき' in t and 'ちいさな わすれもの' not in t, 'B3 %s カバンの記録の文字' % rel)

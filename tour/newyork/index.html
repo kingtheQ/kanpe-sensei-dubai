@@ -5143,7 +5143,7 @@ function openSettings(){
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));b.appendChild(s4);voiceSetSection(b);
- var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','ニューヨークの かいわ：'+dn+' / '+TOUR_IDS.length));b.appendChild(s5);CRED1226(b);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}
+ var s5=sSec('ルルのカバン');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','ニューヨークの かいわ：'+dn+' / '+TOUR_IDS.length));b.appendChild(s5);CRED1226(b);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}
  $m('setView').hidden=false;$m('setBack').focus()}
 function closeSettings(){$m('setView').hidden=true;try{FT.hold(0)}catch(e){}
  if(G.view==='scene'&&G.scene&&!G.scene.hub&&G.cueSil!==undefined&&(G.cueSil!==PREF.silent||G.cueMode!==PREF.mode)&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist')){G.sid++;clearTimers();stopSay();showCue()}}
@@ -13635,15 +13635,16 @@ try{window.IGET=IGET;IGET.init()}catch(e){}
 /* ===== 動詞のコンパス(キング 2027-01-02) =====
    キングの言葉: 「コンパスがオンの間は、どの場面でも相手の動詞が光って表示される」「使うか使わないかは本人が選ぶ。設定画面でもオン・オフできる」「光るのは基本動詞だけではなく、相手の質問の動詞全部」
    1. VTAG  : 質問の文 → 光らせる語(表 = verbs0102_data.py)。外へは通信しない
-   2. VCOMP : 手に入れる → 「使う」 → 同じ相手と1回ためす → ルルの説明。オン・オフは 右上のアイコン / 🎒の「道具」 / 設定の「ひょうじ」の3か所(覚える所は save.keep の1つ)
+   2. VCOMP : ルルが誘う → 英会話カフェの先生がくれる → 「使う」 → 同じ先生と1回ためす → ルルの説明。オン・オフは 右上のアイコン / 地図の🎒の「道具」 / 設定の「ルルのカバン」の3か所(覚える所は save.keep の1つ)
+      オンの間: 質問の動詞が光る・答えの文でも同じ動詞が光る・カンペを読む番か自由に答える番かを1行で出す
       it_vcomp=持っている  vc_off=オフ  vc_tried=ためし終わった
    恒常テスト: tests/test_verbcompass0102.py(決まりと、相手の質問2,172文の正解表)・tests/test_verbcompass0102_ui.py(実ブラウザ) */
 /* ---------- 1. 動詞を見つける(表 = verbs0102_data.py)。文 → 光らせる所 [[はじめ,おわり],...] ----------
-   光らせる: その質問の動詞(基本動詞だけではなく全部)と、そのまま返事に持っていける will / would / can / could / should / have(been など)
-   光らせない: do / does / did(返事に持っていけない)・進行形の am / is / are(あとの -ing が光る)・相手自身のことを聞く Can I / May I / Shall we の助動詞
-   is / are / was は、その質問にほかの動詞がない時に光る(Is this your bag? → Yes, it is.) */
+   光らせる: 質問の文にある動詞と、動詞を助ける言葉を、全部。do / does / did・am / is / are・have・will / would / can / may / shall なども省かない
+   (キング 2027-01-02「do・does・didも光らせてほしい。Yes, I doの形で使うから。…文法を知っている前提で省かないでほしい」。それまでは、返事に持っていけない助けの言葉は光らせていなかった)
+   答えの文(カンペ・選ぶ文)では、質問で光った動詞と同じ動詞だけが光る。形が変わっても同じ動詞なら光る(Did you sleep well? → I slept well.) */
 var VTAG=(function(){
- var D={"irr":{"be":["been","being"],"become":["becomes","became","becoming"],"begin":["begins","began","begun","beginning"],"break":["breaks","broke","breaking"],"bring":["brings","brought","bringing"],"build":["builds","built","building"],"buy":["buys","bought","buying"],"catch":["catches","caught","catching"],"choose":["chooses","chose","chosen","choosing"],"come":["comes","came","coming"],"cost":["costs","costing"],"cut":["cuts","cutting"],"do":["does","did","done","doing"],"draw":["draws","drew","drawn"],"drink":["drinks","drank","drunk","drinking"],"drive":["drives","drove","driven","driving"],"eat":["eats","ate","eaten","eating"],"fall":["falls","fell","fallen","falling"],"feel":["feels","felt","feeling"],"find":["finds","found","finding"],"fly":["flies","flew","flown","flying"],"forget":["forgets","forgot","forgotten"],"get":["gets","got","gotten","getting"],"give":["gives","gave","given","giving"],"go":["goes","went","gone","going"],"grow":["grows","grew","grown","growing"],"hang":["hangs","hung","hanging"],"have":["has","had","having"],"hear":["hears","heard","hearing"],"hold":["holds","held","holding"],"keep":["keeps","kept","keeping"],"know":["knows","knew","known","knowing"],"leave":["leaves","left","leaving"],"lend":["lends","lent","lending"],"let":["lets","letting"],"lie":["lies","lay","lying"],"light":["lights","lit","lighting"],"lose":["loses","lost","losing"],"make":["makes","made","making"],"mean":["means","meant","meaning"],"meet":["meets","met","meeting"],"pay":["pays","paid","paying"],"put":["puts","putting"],"read":["reads","reading"],"ride":["rides","rode","ridden","riding"],"ring":["rings","rang","rung","ringing"],"run":["runs","ran","running"],"say":["says","said","saying"],"see":["sees","saw","seen","seeing"],"sell":["sells","sold","selling"],"send":["sends","sent","sending"],"set":["sets","setting"],"shine":["shines","shone","shining"],"show":["shows","showed","shown","showing"],"sing":["sings","sang","sung","singing"],"sit":["sits","sat","sitting"],"sleep":["sleeps","slept","sleeping"],"smell":["smells","smelled","smelling"],"speak":["speaks","spoke","spoken","speaking"],"spend":["spends","spent","spending"],"stand":["stands","stood","standing"],"swim":["swims","swam","swum","swimming"],"take":["takes","took","taken","taking"],"teach":["teaches","taught","teaching"],"tell":["tells","told","telling"],"think":["thinks","thought","thinking"],"throw":["throws","threw","thrown","throwing"],"understand":["understands","understood"],"wake":["wakes","woke","waking"],"wear":["wears","wore","worn","wearing"],"win":["wins","won","winning"],"write":["writes","wrote","written","writing"]},"reg":["add","agree","allow","answer","arrive","ask","believe","board","book","borrow","breathe","call","care","carry","change","charge","check","clean","clear","climb","close","collect","come","cook","count","cover","cross","cry","dance","decide","declare","dream","dress","dry","end","enjoy","enter","exchange","explain","explore","face","fancy","fill","finish","fish","fit","follow","guess","hand","happen","hate","head","help","hike","hope","hurry","imagine","interest","introduce","invite","join","joke","jump","kick","kiss","land","laugh","learn","lift","like","listen","live","lock","look","love","mark","match","message","mind","miss","mix","move","need","notice","offer","open","order","pack","park","pass","pick","plan","play","point","pose","practice","prefer","press","print","promise","pull","push","reach","receive","reckon","recommend","refill","register","relax","remember","remind","rent","repeat","reserve","rest","restart","return","rush","save","scare","scoop","seal","search","seem","separate","serve","share","shave","shop","shout","sign","skip","slice","slip","smile","snorkel","sound","splash","spot","start","stay","step","stop","stretch","surf","surprise","switch","talk","tap","taste","thank","tip","touch","travel","trust","try","turn","use","visit","wait","walk","want","warm","wash","waste","watch","water","wave","whisper","wish","wonder","work","worry","wrap","yell"],"amb":["answer","beginning","board","boarding","boiled","book","booking","break","bring","broken","building","buildings","burned","call","care","catch","change","charge","check","clean","cleaning","clear","climb","close","closed","closing","cook","cooking","cost","count","cover","cross","crowded","cry","cut","dance","dining","draw","dream","dress","dried","drink","drinks","drive","dry","end","ending","exchange","excited","face","fall","fancy","feeling","fill","finish","finished","fish","fit","fixed","flies","fly","found","greeting","grilled","guess","hand","hang","head","help","hike","hiking","hold","hope","hurry","interest","interested","joke","jump","kick","kiss","land","landing","lead","leave","leaves","left","let","lie","lift","light","lighting","lights","like","live","lock","look","lost","love","made","mark","married","match","mean","meaning","meet","message","mind","miss","mix","mixed","move","notice","offer","open","opening","order","pack","packed","park","parking","pass","passes","pay","pick","plan","plans","plants","play","point","pose","practice","prepared","present","press","print","printed","promise","pull","push","rain","reach","read","rent","repeat","rest","return","ride","rides","ring","run","rush","sailing","sat","save","saw","scared","scoop","seal","sealed","search","seating","separate","separated","serve","set","setting","shake","shape","share","shave","shaved","shine","shop","shopping","shops","shout","show","shows","sign","signs","skip","sleep","slice","slip","smell","smile","smiles","snow","sound","spend","splash","spot","stalls","stand","stars","start","stay","step","steps","stop","stops","stretch","supposed","surf","surfing","surprise","surprised","swim","swimming","switch","talk","tap","taste","time","tip","tips","tired","touch","travel","trust","turn","turns","used","viewing","visit","wait","walk","walking","warm","wash","watch","water","wave","waves","wear","whisper","win","wish","wonder","work","works","worried","wrap"],"noun":["amazing","anything","beijing","boring","ceiling","clothing","darling","during","evening","everything","exciting","freezing","interesting","king","morning","nothing","outing","pudding","railing","refreshing","relaxing","ring","sibling","something","sparkling","spring","sterling","string","surprising","thing","things","topping","toppings","wedding","willing"],"fix":{"Or lost this time?":"","A butterfly sat on your bag last time, right?":"sat","Anything made of glass?":"made","Anything made of wood?":"made","Something made of cork, or something ceramic?":"made","Nothing left behind?":"left","Notice anything different today?":"Notice","So, what surprised you most here?":"surprised","Just look, okay?":"look","Or just look?":"look","From here, the lights look like stars, don't they?":"look","Humans walk on tiptoe at night, right?":"walk","King, what if the tiles break on the plane?":"break","Your train leaves later, yes?":"leaves","Stay, or walk across?":"Stay walk","Sleep, or watch the road?":"Sleep watch","Walk, or take the shuttle?":"Walk take","Walk, or shall I show you the way?":"Walk show","You walking across the bridge?":"walking","Go close, or stay back?":"Go stay","Still hoping to see it open?":"hoping see","Rome always calls you back, doesn't it?":"calls","Someone climbs up there and winds it?":"climbs winds","Did you hear Big Ben ring?":"hear ring","Got a hat and water?":"Got","Got your hat and water again?":"Got","You fill in the details online before you fly, okay?":"fill fly"}},self={},F={},ING={},PP={},AMB={},NO={},C={},CN=0;
+ var D={"irr":{"be":["been","being"],"become":["becomes","became","becoming"],"begin":["begins","began","begun","beginning"],"break":["breaks","broke","breaking"],"bring":["brings","brought","bringing"],"build":["builds","built","building"],"buy":["buys","bought","buying"],"catch":["catches","caught","catching"],"choose":["chooses","chose","chosen","choosing"],"come":["comes","came","coming"],"cost":["costs","costing"],"cut":["cuts","cutting"],"do":["does","did","done","doing"],"draw":["draws","drew","drawn"],"drink":["drinks","drank","drunk","drinking"],"drive":["drives","drove","driven","driving"],"eat":["eats","ate","eaten","eating"],"fall":["falls","fell","fallen","falling"],"feel":["feels","felt","feeling"],"find":["finds","found","finding"],"fly":["flies","flew","flown","flying"],"forget":["forgets","forgot","forgotten"],"get":["gets","got","gotten","getting"],"give":["gives","gave","given","giving"],"go":["goes","went","gone","going"],"grow":["grows","grew","grown","growing"],"hang":["hangs","hung","hanging"],"have":["has","had","having"],"hear":["hears","heard","hearing"],"hold":["holds","held","holding"],"keep":["keeps","kept","keeping"],"know":["knows","knew","known","knowing"],"leave":["leaves","left","leaving"],"lend":["lends","lent","lending"],"let":["lets","letting"],"lie":["lies","lay","lying"],"light":["lights","lit","lighting"],"lose":["loses","lost","losing"],"make":["makes","made","making"],"mean":["means","meant","meaning"],"meet":["meets","met","meeting"],"pay":["pays","paid","paying"],"put":["puts","putting"],"read":["reads","reading"],"ride":["rides","rode","ridden","riding"],"ring":["rings","rang","rung","ringing"],"run":["runs","ran","running"],"say":["says","said","saying"],"see":["sees","saw","seen","seeing"],"sell":["sells","sold","selling"],"send":["sends","sent","sending"],"set":["sets","setting"],"shine":["shines","shone","shining"],"show":["shows","showed","shown","showing"],"sing":["sings","sang","sung","singing"],"sit":["sits","sat","sitting"],"sleep":["sleeps","slept","sleeping"],"smell":["smells","smelled","smelling"],"speak":["speaks","spoke","spoken","speaking"],"spend":["spends","spent","spending"],"stand":["stands","stood","standing"],"swim":["swims","swam","swum","swimming"],"take":["takes","took","taken","taking"],"teach":["teaches","taught","teaching"],"tell":["tells","told","telling"],"think":["thinks","thought","thinking"],"throw":["throws","threw","thrown","throwing"],"understand":["understands","understood"],"wake":["wakes","woke","waking"],"wear":["wears","wore","worn","wearing"],"win":["wins","won","winning"],"write":["writes","wrote","written","writing"]},"reg":["add","agree","allow","answer","arrive","ask","believe","board","book","borrow","breathe","call","care","carry","change","charge","check","clean","clear","climb","close","collect","come","cook","count","cover","cross","cry","dance","decide","declare","dream","dress","dry","end","enjoy","enter","exchange","explain","explore","face","fancy","fill","finish","fish","fit","follow","guess","hand","happen","hate","head","help","hike","hope","hurry","imagine","interest","introduce","invite","join","joke","jump","kick","kiss","land","laugh","learn","lift","like","listen","live","lock","look","love","mark","match","message","mind","miss","mix","move","need","notice","offer","open","order","pack","park","pass","pick","plan","play","point","pose","practice","prefer","press","print","promise","pull","push","reach","receive","reckon","recommend","refill","register","relax","remember","remind","rent","repeat","reserve","rest","restart","return","rush","save","scare","scoop","seal","search","seem","separate","serve","share","shave","shop","shout","sign","skip","slice","slip","smile","snorkel","sound","splash","spot","start","stay","step","stop","stretch","surf","surprise","switch","talk","tap","taste","thank","tip","touch","travel","trust","try","turn","use","visit","wait","walk","want","warm","wash","waste","watch","water","wave","whisper","wish","wonder","work","worry","wrap","yell"],"amb":["answer","beginning","board","boarding","boiled","book","booking","break","bring","broken","building","buildings","burned","call","care","catch","change","charge","check","clean","cleaning","clear","climb","close","closed","closing","cook","cooking","cost","count","cover","cross","crowded","cry","cut","dance","dining","draw","dream","dress","dried","drink","drinks","drive","dry","end","ending","exchange","excited","face","fall","fancy","feeling","fill","finish","finished","fish","fit","fixed","flies","fly","found","greeting","grilled","guess","hand","hang","head","help","hike","hiking","hold","hope","hurry","interest","interested","joke","jump","kick","kiss","land","landing","lead","leave","leaves","left","let","lie","lift","light","lighting","lights","like","live","lock","look","lost","love","made","mark","married","match","mean","meaning","meet","message","mind","miss","mix","mixed","move","notice","offer","open","opening","order","pack","packed","park","parking","pass","passes","pay","pick","plan","plans","plants","play","point","pose","practice","prepared","present","press","print","printed","promise","pull","push","rain","reach","read","rent","repeat","rest","return","ride","rides","ring","run","rush","sailing","sat","save","saw","scared","scoop","seal","sealed","search","seating","separate","separated","serve","set","setting","shake","shape","share","shave","shaved","shine","shop","shopping","shops","shout","show","shows","sign","signs","skip","sleep","slice","slip","smell","smile","smiles","snow","sound","spend","splash","spot","stalls","stand","stars","start","stay","step","steps","stop","stops","stretch","supposed","surf","surfing","surprise","surprised","swim","swimming","switch","talk","tap","taste","time","tip","tips","tired","touch","travel","trust","turn","turns","used","viewing","visit","wait","walk","walking","warm","wash","watch","water","wave","waves","wear","whisper","win","wish","wonder","work","works","worried","wrap"],"noun":["amazing","anything","beijing","boring","ceiling","clothing","darling","during","evening","everything","exciting","freezing","interesting","king","morning","nothing","outing","pudding","railing","refreshing","relaxing","ring","sibling","something","sparkling","spring","sterling","string","surprising","thing","things","topping","toppings","wedding","willing"],"fix":{"Or lost this time?":"","A butterfly sat on your bag last time, right?":"sat","Anything made of glass?":"made","Anything made of wood?":"made","Something made of cork, or something ceramic?":"made","Nothing left behind?":"left","Notice anything different today?":"Notice","So, what surprised you most here?":"surprised","Just look, okay?":"look","Or just look?":"look","From here, the lights look like stars, don't they?":"look don't","Humans walk on tiptoe at night, right?":"walk","King, what if the tiles break on the plane?":"break","Your train leaves later, yes?":"leaves","Stay, or walk across?":"Stay walk","Sleep, or watch the road?":"Sleep watch","Walk, or take the shuttle?":"Walk take","Walk, or shall I show you the way?":"Walk shall show","You walking across the bridge?":"walking","Go close, or stay back?":"Go stay","Still hoping to see it open?":"hoping see","Rome always calls you back, doesn't it?":"calls doesn't","Someone climbs up there and winds it?":"climbs winds","Did you hear Big Ben ring?":"Did hear ring","Got a hat and water?":"Got","Got your hat and water again?":"Got","You fill in the details online before you fly, okay?":"fill fly"}},self={},F={},ING={},PP={},AMB={},NO={},C={},CN=0;
  function set(s){var o={};s.split(' ').forEach(function(x){o[x]=1});return o}
  var V='aeiou';
  function ing(b){if(/ie$/.test(b))return b.slice(0,-2)+'ying';if(/[^eoy]e$/.test(b))return b.slice(0,-1)+'ing';if(/^(tip|tap|stop|skip|slip|chat|wrap|scan|drop|shop|ship|plan|grab|clap|snap|hug|jog|pat|cut|sit|put|get|run|win|hit|set|let|swim|fit|step)$/.test(b))return b+b.slice(-1)+'ing';return b+'ing'}
@@ -13679,25 +13680,25 @@ var VTAG=(function(){
   function det(x){var p=w(x-1);return !!DET[p]||!!PREP[p]||p==="'s"&&x>1&&!PR[w(x-2)]&&!/^(what|where|who|how|when|here|there|let|that|it)$/.test(w(x-2))}
   function lit(x){L[x]=1}
   for(i=0;i<n;i++){var t=w(i);
-   if(A[i].q&&t==="'s"&&w(i-1)==='let'){delete L[i-1];j=nx(i);if(base(j))lit(j);continue}
+   if(A[i].q&&t==="'s"&&w(i-1)==='let'){lit(i-1);j=nx(i);if(base(j))lit(j);continue}
    if(A[i].q&&t==="'s"&&!PR[w(i-1)]&&!/^(what|where|who|how|when|here|there|that|it|everything|something|which|why)$/.test(w(i-1))&&!/^(a|the|on|in|it)$/.test('')){ if(!(ING[w(i+1)]||DET[w(i+1)]||/^(ready|open|closed|nice|good)$/.test(w(i+1))))continue}
    if(L[i])continue;
    if(MOD[t]||DO[t]&&!A[i].q){   /* 助動詞: 主語をとばして、本動詞をさがす */
     var inv=PR[w(i+1)]||DET[w(i+1)]||!vf(nx(i)),x=i+1,y=-1,sj;
     if(!PR[w(i-1)]||i===0||A[i].c||t==="'d"&&!PR[w(i-1)]){sj=w(i+1);j=sk(np(i+1));for(k=j;k<Math.min(n,j+5);k++)if(vf(k)&&!ING[w(k)]&&(k===j||!det(k))||w(k)==="be"){y=k;break}if(y<0&&vf(nx(i))&&!PR[w(i+1)])y=nx(i)}
     else{sj=w(i-1);j=nx(i);if(vf(j)||w(j)==='be')y=j}
-    if(y<0){if(t==='do'&&/^(it|that|them|this)$/.test(w(i+1)))lit(i);continue}
-    lit(y);if(MOD[t]&&!/^(i|we|us)$/.test(sj)&&!(t==="'d"&&/^(how|where|what|why|when)$/.test(w(i-1))))lit(i);A[y].m=1;if(w(y)==='be'||w(y)==='have'){j=nx(y);if(w(y)==='be'&&ING[w(j)]&&!NO[w(j)]){delete L[y];lit(j)}}
+    lit(i);if(y<0)continue;
+    lit(y);A[y].m=1;if(w(y)==='be'||w(y)==='have'){j=nx(y);if(w(y)==='be'&&ING[w(j)]&&!NO[w(j)])lit(j)}
     continue}
    if(BE[t]){var sb=-1;
     if(PR[w(i-1)]&&!A[i].c&&i>0&&!/^(who)$/.test(w(i-1))||/^(what|who|which|where|how)$/.test(w(i-1))&&ING[w(nx(i))])j=nx(i);else j=sk(np(i+1));
+    lit(i);
     if(ING[w(j)]&&!NO[w(j)]&&!det(j)){lit(j);A[j].m=1;continue}
     if(PP[w(j)]&&!AMB[w(j)]&&!det(j)&&w(j)!=='had'&&!base(j)){lit(j);A[j].m=1;continue}
-    lit(i);continue}
+    continue}
    if(HV[t]&&!A[i].m){   /* have: been / got / 過去の形が続けば、have も返事に持っていける */
     if(PR[w(i-1)]&&i>0&&!A[i].c){j=nx(i);sj=w(i-1)}else{sj=w(i+1);j=sk(np(i+1))}
-    if(w(j)==='been'||PP[w(j)]&&!det(j)&&!AMB[w(j)]){lit(j);A[j].m=1;if(!/^(i|we)$/.test(sj))lit(i);continue}
-    if(t!=="'ve"){lit(i)}continue}
+    lit(i);if(w(j)==='been'||PP[w(j)]&&!det(j)&&!AMB[w(j)]){lit(j);A[j].m=1}continue}
    if(t==='to'){j=nx(i);if((vf(j)||w(j)==='be')&&!ING[w(j)]&&base(j)){lit(j);A[j].m=1};continue}
    if(!vf(i)||L[i]||t==='have'||t==='do'&&0)continue;
    if(NO[t])continue;
@@ -13715,6 +13716,13 @@ var VTAG=(function(){
   var o=[];Object.keys(L).map(Number).sort(function(a,b){return a-b}).forEach(function(x){o.push([A[x].a,A[x].b])});return o}
  /* FIX の「語#2」を場所に直す */
  function fixed(s,f){var o=[];(f?f.split(' '):[]).forEach(function(x){var q=x.split('#'),k=+(q[1]||1),r=new RegExp("(^|[^A-Za-z'])("+q[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+")(?![A-Za-z])",'gi'),m;if(q[0].charAt(0)==="'")r=new RegExp('()('+q[0]+')(?![A-Za-z])','gi');while((m=r.exec(s)))if(--k===0){o.push([m.index+m[1].length,m.index+m[0].length]);break}});return o.sort(function(a,b){return a[0]-b[0]})}
+ /* 動詞の元の形(slept → sleep、isn't → be、I'll の 'll → will)。質問と答えで同じ動詞かを見る */
+ var HELP={"'ll":'will',"won't":'will',"'d":'would',"wouldn't":'would',cannot:'can',"can't":'can',"couldn't":'could',"shouldn't":'should'};
+ function lem(t){t=t.toLowerCase();return HELP[t]||(BE[t]||t==='be'||t==='been'||t==='being'?'be':DO[t]||t==='done'||t==='doing'?'do':HV[t]||t==='having'?'have':MOD[t]?t:F[t]||t)}
+ /* 答えの文 y の中で、質問 q で光った動詞と同じ動詞の場所。名詞として使っている語(a drink など)は光らせない */
+ self.lem=lem;self.reply=function(q,y){init();var S={},L={},o=[];if(!D)return o;y=String(y||'').replace(/\u2019/g,"'");q=String(q||'').replace(/\u2019/g,"'");self.line(q).forEach(function(x){S[lem(q.slice(x[0],x[1]))]=1});
+  tag(y).forEach(function(x){L[x[0]]=1});atoms(y).forEach(function(a){if(!S[lem(a.w)])return;var be=y.slice(0,a.a);if(a.w==="'s"&&!/\b(it|that|there|here|he|she|what|where|who|how|let|this|everything|everyone|nothing)$/i.test(be)||a.w==='close'&&/\b(so|very|too|really)\s+$/i.test(be))return;   /* my mother's の 's ・so close は動詞ではない */
+  if(!(L[a.a]||BE[a.w]||DO[a.w]||HV[a.w]||MOD[a.w]||F[a.w]&&!AMB[a.w]&&!NO[a.w]))return;o.push([a.a,a.b])});return o};
  self.set=function(d){D=d;self.ok=0;init()};
  self.sent=function(s){init();if(!D)return [];var k=s.replace(/\u2019/g,"'").trim(),f=D.fix[k],off=s.indexOf(s.trim());if(f!=null)return fixed(s.replace(/\u2019/g,"'"),f);return tag(s)};
  /* 何文かの台詞 → 質問の文だけ見る */
@@ -13725,17 +13733,21 @@ var VTAG=(function(){
 /* ---------- 2. 動詞のコンパス(道具) ---------- */
 var VCOMP=(function(){
  var self={},ART='item-verb-compass-v1.png',SRC='',BUSY=0;
- /* 仮の置き場(キングに確認中): はじめてのナイロビの入国審査のあと。もう通りすぎた人は、次に、土地のスタッフと話した場面のあと */
- var PLACE=/^nbo_immig[12]$/,NOT=/^(hnd_|[a-z]{3}_(chat\d|ft|rv_|x_|sch_|cafe242|ev_|plane|gate|board|dep))/,
+ /* もらう所(キング 2027-01-02「ナイロビの英会話カフェでもらう形にしてください。もらえてる感があるからです」): 先生が、あいさつのあとにくれる。
+    もうナイロビを通りすぎた人は、いまいる町の英語スクール(英会話カフェと同じしくみ)の先生から */
+ var CAFE=/^[a-z]{3}_(eikaiwa1|sch_[fm]\d\d)$/,NOT=/^(hnd_|[a-z]{3}_(chat\d|ft|rv_|x_|sch_|eikaiwa|cafe242|ev_|plane|gate|board|dep))/,
   STAFF=/\b(staff|officer|clerk|vendor|seller|desk|agent|receptionist|barista|guide|driver|ranger|shopkeeper|owner|keeper)\b/i;
  var X=self.X={
   name:'動詞のコンパス',head:'道具',use:'使う',later:'あとで',ask:'Do you want to use it now?',
-  q:['One more question. Where do you want to go next?','Oh, wait! Where do you want to go first?'],
-  y:'*I* *want* to *go* to a *cafe*.',yjp:'カフェに行きたいです。',
-  fin:['A cafe? Good choice. Have fun!','A cafe? Good choice. Enjoy it!'],verbs:['want','go'],
-  again:'光った want と go を使って、もう1回 言ってみよう！',
+  inv:'英会話カフェあるよ、立ち寄ろうよ',invs:'英語スクールあるよ、立ち寄ろうよ',go:['英会話カフェにいく','ルルが行きたそうだから、行く','いいことありそうだから、行く'],yay:'やったー！ 行こう、行こう！',
+  gift:'Wait! I have a gift for you.',
+  q:["One more question. Do you want to go to the market?","Let's try it! Do you want to go to the market?"],
+  y:'*Yes*, *I* *do*. *I* *want* to *go*!',yjp:'はい。行きたいです。',fin:'Great! Have fun!',verbs:['do','want','go'],   /* 光った言葉(言えたかを見る) */
+  
+  again:'光った言葉を使って、もう1回 言ってみよう！',
   how:'こうやって使うんだよ。オフにしてカンペのままでしたい時は、アイコンをもう1回タップすると消えるよ。もう一度出したい時は、道具からチェックしてね',
-  off:'道具から、いつでも出せるよ。',ok:'OK',setd:'相手の 質問の 動詞が 光る'};
+  off:'道具から、いつでも出せるよ。',ok:'OK',back:'ルルのカバンに 入れたよ',back2:'押すと、また出せる',
+  way:{read:'📖 カンペを そのまま、声に出して 読んでね',tap:'📖 カンペの順に、単語を 押してね',ear:'👂 お手本を まねして、言ってね',pick:'👆 言いたい文を、1つ 選んでね',free:'💬 カンペなし。自分の言葉で、自由に 答えてね'}};
  function keep(){if(!save.keep||typeof save.keep!=='object')save.keep={};return save.keep}
  function put(k,v){var q=keep();if(v)q[k]=1;else delete q[k];storeSave()}
  /* 覚える所は旅のセーブ1つ(save.keep)だけ。アイコン・道具・設定の3か所とも、ここを見る。「つづきから」で残り、「はじめから」で消える */
@@ -13751,7 +13763,10 @@ var VCOMP=(function(){
   '#vcIcon{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));right:6px;width:44px;height:44px;box-sizing:border-box;padding:2px;border-radius:10px;border:2px solid #ffd54a;background:rgba(5,7,15,.75);cursor:pointer;z-index:3}#vcIcon[hidden],#sceneView.gs #vcIcon,#sceneView.mth #vcIcon{display:none}'+
   '#vcIcon img{display:block;width:100%;height:100%;image-rendering:pixelated}#vcIcon.new{animation:vcPop .5s ease-out 1,vcHot 1.1s ease-in-out .5s infinite}'+
   '@keyframes vcPop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}@keyframes vcHot{50%{box-shadow:0 0 0 5px rgba(255,213,74,.55),0 0 16px #ffd54a}}'+
-  '.cue .w.vbc{background:linear-gradient(transparent 62%,#ffd54a 62%);border-radius:2px}'+
+  '.cue .w.vbc{background:linear-gradient(transparent 62%,#ffd54a 62%) no-repeat var(--p,0%) 0/var(--z,100%) 100%}'+
+  '.vcway{flex:none;font-weight:800;font-size:14px;line-height:1.3;color:#5a3d00;background:#ffe9a8;border-radius:6px;padding:3px 8px}.cue.vcw{padding-top:38px}.cue .vcway{position:absolute;left:8px;right:8px;top:6px;box-sizing:border-box}.cue.vcw .lab{display:none}.vcway.free{color:#08315e;background:#bfe0ff}.vcway.pick{margin-bottom:-2px}'+
+  '#vcToast{position:absolute;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:3;box-sizing:border-box;min-height:44px;padding:4px 10px;border:2px solid #ffd54a;border-radius:10px;background:rgba(5,7,15,.9);color:#fff;font:inherit;font-weight:800;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}#vcToast small{display:block;font-size:12px;color:#ffd54a}'+
+  '.vcinv .opt button:disabled{opacity:.45}'+
   '.vcsee{background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-weight:800;font-size:20px;line-height:1.5;color:#fff}.vcsee small{display:block;font-size:12px;line-height:1.3;color:#b9c0d4;font-weight:700}'+
   '.vctool{margin-top:10px}.vctool .h{font-weight:800;font-size:15px;margin:0 0 4px}.vctool button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:4px 12px;box-sizing:border-box;border:3px solid #1d2a4d;border-radius:8px;background:#fff;color:#1d2a4d;font:inherit;font-weight:800;font-size:17px;text-align:left;cursor:pointer}'+
   '.vctool i{flex:none;width:24px;height:24px;box-sizing:border-box;border:3px solid #1d2a4d;border-radius:5px;background:#fff;font-style:normal;font-size:20px;line-height:17px;text-align:center}.vctool [aria-checked=true] i{background:#ffd54a}.vctool img{width:34px;height:34px;image-rendering:pixelated}'+
@@ -13772,23 +13787,43 @@ var VCOMP=(function(){
   for(i=0;i<k.length;i++){if(!k[i].classList.contains('vb'))return;had=1}   /* 紫の聞き返し・歌詞など、ほかの飾りがある時はさわらない */
   var full=SRC&&SRC.indexOf(t)===0?SRC:t,sp=t&&on()&&partner(full)?VTAG.line(full).filter(function(x){return x[0]<t.length}):[];
   if(!sp.length&&!had)return;BUSY=1;fill(p,t,sp,t===full?'vb go':'vb');OB.takeRecords();BUSY=0}
+ /* 答えの文(キング 2027-01-02「答えの文でも同じ動詞が光るようにしてほしい」): カンペと、選ぶ文。質問で光った動詞と同じ動詞だけ */
+ function ask(T){return T&&!npcHide()&&T.npc?T.npc.replace(/\*/g,''):''}
+ function glow(c,T){var ws=[].slice.call(c.querySelectorAll('.w')),q=on()&&!c.classList.contains('blind')?ask(T):'',at=0,y=ws.map(function(w){return w.textContent}).join(' '),sp=q?VTAG.reply(q,y):[];
+  ws.forEach(function(w){var n=w.textContent.length,a=at,h=sp.filter(function(x){return x[0]>=a&&x[1]<=a+n})[0];at+=n+1;w.classList.toggle('vbc',!!h);if(!h||!n)return;
+   var z=(h[1]-h[0])/n;w.style.setProperty('--z',z*100+'%');w.style.setProperty('--p',z<1?(h[0]-a)/n/(1-z)*100+'%':'0%')})}
+ /* いまは カンペを読む番か、自由に答える番か(キング 2027-01-02「どちらなのか分かるようにしてほしい」)。コンパスがオンの間だけ、1行で出す */
+ function way(k){return el('div','vcway'+(k==='free'?' free':k==='pick'?' pick':''),X.way[k])}
+ var PB=0;
+ function deco(){if(PB||!OB)return;PB=1;try{
+  var ok=on()&&G.view==='scene'&&G.scene&&!G.camp,T=ok&&G.scene.turns?G.scene.turns[G.ti]:null,c=panel.querySelector('.cue'),f=panel.querySelector('.ftbox'),b=panel.querySelector('.dqbox'),o=panel.querySelector('.vcway');
+  if(!ok){if(o)o.parentNode.removeChild(o);if(c){c.classList.remove('vcw');glow(c,null);if(o)fitCue(c)}}
+  else if(c){if(!(T&&T.diag)){glow(c,T);if(!o){var bl=c.classList.contains('blind');c.classList.add('vcw');c.appendChild(way(bl?'ear':!SR||PREF.silent?'tap':'read'));fitCue(c)}}}
+  else if(f){if(!o)f.insertBefore(way('free'),f.firstChild)}
+  else if(b&&!o&&T&&T.opts&&!T.pk&&G.phase==='opts')panel.insertBefore(way('pick'),b);
+  if(b&&T&&T.opts||b&&!ok)[].forEach.call(b.querySelectorAll('.dq>span:last-child'),function(p){var t=p.textContent,q=ok?ask(T):'',hit=ok&&T.opts.some(function(x){return x.y&&cueText(x.y)===t}),sp=q&&hit?VTAG.reply(q,t):[];if(sp.length||p.querySelector('.vb'))fill(p,t,sp)});
+  if(OB2)OB2.takeRecords()}finally{PB=0}}
+ var OB2=null;
  /* 黒い窓ではない所(カールや知らない人の吹き出し) */
  self.mark=function(p,w){try{if(!on()||/^(Lulu|King|ルル|キング)$/.test(w||''))return;css();var t=p.textContent,sp=VTAG.line(t);if(sp.length)fill(p,t,sp)}catch(e){}};
 
  /* ---------- アイコン(場面の絵の右上) ---------- */
  function icon(){var b=$m('vcIcon');if(b)return b;var st=document.querySelector('#sceneView .stage');if(!st)return null;
-  b=el('button');b.id='vcIcon';b.type='button';b.hidden=true;b.setAttribute('aria-label',X.name+'を オフにする');b.appendChild(pic());b.addEventListener('click',function(ev){ev.stopPropagation();self.set(false)});st.appendChild(b);return b}
+  b=el('button');b.id='vcIcon';b.type='button';b.hidden=true;b.setAttribute('aria-label',X.name+'を オフにする');b.appendChild(pic());b.addEventListener('click',function(ev){ev.stopPropagation();self.set(false);toast(st)});st.appendChild(b);return b}
+ /* 消した直後だけ、どこへ行ったかを出す。押すと、ルルのカバン(設定)の「道具」が開く(キング 2027-01-02「もう一度出せるようにしてほしい」) */
+ var TT=0;function untoast(){clearTimeout(TT);var t=$m('vcToast');if(t)t.remove()}
+ function toast(st){untoast();var b=el('button');b.id='vcToast';b.type='button';b.appendChild(document.createTextNode('🎒 '+X.back));b.appendChild(el('small','',X.back2));b.addEventListener('click',function(ev){ev.stopPropagation();untoast();openSettings();var r=document.querySelector('#setBody .vctool');if(r){r.scrollIntoView({block:'center'});r.querySelector('button').focus({preventScroll:true})}});st.appendChild(b);
+  TT=setTimeout(untoast,7000)}
  function tick(x){x.setAttribute('aria-checked',on()?'true':'false');x.querySelector('i').textContent=on()?'✓':''}
- function sync(){css();var b=icon();if(b){b.hidden=!on();if(!on())b.classList.remove('new')}paint();
-  [].forEach.call(document.querySelectorAll('.vctool button'),tick);
-  var g=$m('vcSet');if(g)g.setAttribute('aria-pressed',on()?'true':'false')}
+ function sync(){css();var b=icon();if(b){b.hidden=!on();if(!on())b.classList.remove('new')}if(on())untoast();paint();deco();
+  [].forEach.call(document.querySelectorAll('.vctool button'),tick);}
  self.sync=sync;
 
- /* ---------- 道具(🎒の中)・設定 ---------- */
+ /* ---------- 道具(地図の🎒の中)・設定のルルのカバンの中 ---------- */
  self.row=function(c,before){if(!has()||!c)return;css();var d=el('div','vctool'),b=el('button'),i=el('i','');d.appendChild(el('div','h',X.head));b.type='button';b.setAttribute('role','checkbox');b.appendChild(i);b.appendChild(pic());b.appendChild(el('span','',X.name));
   b.addEventListener('click',function(){self.set(!on())});d.appendChild(b);tick(b);c.insertBefore(d,before||null);sync()};   /* 水晶のポケットは、箱を画面に入れる前に呼ぶ。だから自分の印は、じかに付ける */
- function setting(){if(!has())return;var s=[].filter.call($m('setBody').children,function(x){return /^ひょうじ/.test(x.textContent)})[0];if(!s)return;
-  var r=el('div','stg'),x=el('div','tx'),b=el('button','tgl');x.appendChild(el('div','tt',X.name));x.appendChild(el('div','dd',X.setd));b.id='vcSet';b.type='button';b.setAttribute('aria-label',X.name);b.addEventListener('click',function(){self.set(!on())});r.appendChild(x);r.appendChild(b);s.appendChild(r);sync()}
+ /* 設定の「ルルのカバン」のいちばん上にも、同じ「道具」の段 */
+ function setting(){var s=[].filter.call($m('setBody').children,function(x){return /^ルルのカバン/.test(x.textContent)})[0];if(s)self.row(s,s.children[1])}
 
  /* ---------- 手に入れる → 「使う」 → その場で1回ためす ---------- */
  function lastTurn(S){return S.turns&&S.turns[S.turns.length-1]}
@@ -13796,8 +13831,12 @@ var VCOMP=(function(){
   try{if(window.__CHK||!S||!S.d||G.camp||G.view!=='scene'||has()&&(!on()||save.keep.vc_tried))return false;var d=S.d,v=String(S.vid||''),T=lastTurn(S);
    if(!T||d.ja||d.win||d.ev||d.camp78||d.dream||d.freetalk||d.school||d.shop||d.hook||S.from==='ev'||NOT.test(v))return false;
    if(!STAFF.test(T.ctx?T.ctx.who:d.who))return false;
-   return PLACE.test(v)||has()||!!(save.seen&&(save.seen.nbo_immig1||save.seen.nbo_immig2))}catch(e){return false}}
+   return has()}catch(e){return false}}   /* 「あとで」にした人が、あとからオンにした時: 次に店や駅の人と話したあとに、1回だけためす */
  self.due=due;
+ /* 英会話カフェの先生がくれる(あいさつのあと、メニューの前)。持っている人には何も起きない */
+ function giftDue(S){return !window.__CHK&&!!S&&!S.vct&&CAFE.test(S.vid||'')&&(!has()||on()&&!save.keep.vc_tried)}
+ self.gift=function(S,cont){if(has()){self.get(S,cont);return}
+  G.phase='inter';clearPanel();$m('tapHint').textContent='';setMsg(X.gift,whoNow());var d=0;function go(){if(d||!live(S))return;d=1;self.get(S,cont)}spSay=true;try{sayAs(S.d.sp||'eikai_teacher',X.gift,.95,S.pitch,gd(function(){spSay=false;later(500,go)}))}catch(e){}later(6000,function(){spSay=false;go()})};
  function live(S){return G.view==='scene'&&G.scene===S}
  self.get=function(S,cont){
   if(has()){use(S,cont);return}
@@ -13811,33 +13850,50 @@ var VCOMP=(function(){
     else{self.set(true);$m('vcIcon').classList.add('new');try{Snd.jingle('pass')}catch(e){}setMsgInstant('','');later(700,function(){use(S,cont)})}});bs.push(b);box.appendChild(b)});
   panel.appendChild(box)}
  /* 同じ場所・同じ相手のまま、質問をもう1つ。返すのはいつものカンペと同じしくみ(マイク・単語タップ・ヘルプも同じ) */
- function use(S,cont){if(!live(S))return;var T0=lastTurn(S),im=/^nbo_immig/.test(S.vid)?1:0,T={npc:X.q[im],npcJp:'',cue:X.y,cueJp:X.yjp,ctx:T0&&T0.ctx,nh:0};if(!T.ctx)delete T.ctx;
-  var S2=Object.assign({},S,{turns:[T],vct:{S:S,cont:cont,t0:Date.now(),n:0},evd:1,u212q:null,d:Object.assign({},S.d,{fin:X.fin[im],inter:[],lines:[],reveal:null,keep:null,rule:null})});
+ function use(S,cont){if(!live(S))return;var T0=lastTurn(S),im=CAFE.test(S.vid||'')?1:0,T={npc:X.q[im],npcJp:'',cue:X.y,cueJp:X.yjp,ctx:T0&&T0.ctx,nh:0};if(!T.ctx)delete T.ctx;
+  var S2=Object.assign({},S,{turns:[T],vct:{S:S,cont:cont,t0:Date.now(),n:0},evd:1,u212q:null,d:Object.assign({},S.d,{fin:X.fin,inter:[],lines:[],reveal:null,keep:null,rule:null})});
   css();sync();var b=$m('vcIcon');if(b)b.classList.add('new');G.scene=S2;G.ti=0;G.tries=0;G.ack=null;G.clar=null;npcTurn()}
  function missed(c){if(PREF.silent)return false;var a=plogLoad(),r=a[a.length-1];return !!(r&&r.ts>=c.t0&&r.v===G.scene.vid&&(r.miss||[]).some(function(m){return X.verbs.indexOf(m.t)>=0}))}
  function after(){var S2=G.scene,c=S2.vct;
   if(!c.n&&missed(c)){c.n=1;c.t0=Date.now();G.phase='inter';clearPanel();setMsgInstant(X.again,'Lulu');later(2300,function(){if(G.scene===S2){G.ti=0;G.tries=0;npcTurn()}});return}   /* 光った動詞だけ聞こえなかった時: 1回だけ、もう一度。止めない */
   G.phase='inter';clearPanel();stopSay();var T=S2.turns[0],see=el('div','vcsee');
   function line(w,t,sp){var d=el('div'),p=el('div');d.appendChild(el('small','',w));fill(p,t,sp);d.appendChild(p);see.appendChild(d)}
-  var q=T.npc.replace(/^[^.!?]*[.!]\s*/,''),y=T.cue.replace(/\*/g,''),sp=[];X.verbs.forEach(function(v){var i=y.search(new RegExp('\\b'+v+'\\b'));sp.push([i,i+v.length])});
-  line(T.ctx?T.ctx.who:S2.d.who,q,VTAG.line(q).filter(function(x){return X.verbs.indexOf(q.slice(x[0],x[1]))>=0}));line('キング',y,sp);panel.appendChild(see);
+  var q=T.npc.replace(/^[^.!?]*[.!]\s*/,''),y=T.cue.replace(/\*/g,'');
+  line(T.ctx?T.ctx.who:S2.d.who,q,VTAG.line(q));line('キング',y,VTAG.reply(q,y));panel.appendChild(see);
   setMsg(X.how,'Lulu');var row=el('div','row'),b=el('button','btn',X.ok),used=0;b.type='button';b.id='vcOk';row.appendChild(b);panel.appendChild(row);
   b.addEventListener('click',function(){if(used||G.scene!==S2)return;used=1;put('vc_tried',1);var i=$m('vcIcon');if(i)i.classList.remove('new');clearPanel();setMsgInstant('','');G.scene=c.S;G.phase='clear';c.cont()})}
 
  /* ---------- 本編につなぐ(もとの動きはそのまま。コンパスを持っていない・オフの時は素通し) ---------- */
  self.init=function(){if(self.ready)return;self.ready=1;css();
   var t0=typeText;typeText=function(x,cb){SRC=String(x==null?'':x);return t0(x,cb)};
-  OB=new MutationObserver(paint);OB.observe(msgText,{childList:true});
-  var h0=npcHide,b0=cueBlind,a0=advance,c0=showCue;
+  OB=new MutationObserver(paint);OB.observe(msgText,{childList:true});OB2=new MutationObserver(deco);OB2.observe(panel,{childList:true});
+  var h0=npcHide,b0=cueBlind,a0=advance;
   npcHide=function(){return G.scene&&G.scene.vct?false:h0()};
   cueBlind=function(T){return G.scene&&G.scene.vct?false:b0(T)};   /* ためす時だけは、耳だけのモードでも文字を出す(光るのを見てもらうため) */
   advance=function(){if(G.scene&&G.scene.vct&&!G.camp){after();return}return a0.apply(this,arguments)};
-  showCue=function(){c0.apply(this,arguments);if(G.scene&&G.scene.vct)[].forEach.call(panel.querySelectorAll('.cue .w'),function(w){if(X.verbs.indexOf(w.textContent.replace(/[^A-Za-z]/g,'').toLowerCase())>=0)w.classList.add('vbc')})};
   if(typeof openSettings==='function'){var o0=openSettings;openSettings=function(){var r=o0.apply(this,arguments);try{setting()}catch(e){}return r}}
   if(typeof PKMAP!=='undefined'&&PKMAP.menu){var m0=PKMAP.menu;PKMAP.menu=function(){var o=m0.apply(PKMAP,arguments);try{var bs=o.querySelector('.pkmbs');self.row(bs.parentNode,null)}catch(e){}return o}}
+  if(typeof CAF242!=='undefined'&&CAF242.menu){var n0=CAF242.menu;CAF242.menu=function(){var S=G.scene;if(giftDue(S)){self.gift(S,n0);return}return n0.apply(this,arguments)}}
   if(typeof TRIP!=='undefined'&&TRIP.afterScene){var f0=TRIP.afterScene;TRIP.afterScene=function(S,cont){var sid=G.sid,day=(TRIP.state()||{}).day,ok=due(S);
    return f0.call(TRIP,S,function(){if(ok&&G.sid===sid&&G.scene===S&&G.view==='scene'&&(TRIP.state()||{}).day===day&&due(S))self.get(S,cont);else cont()})}}
+  if(!(typeof EVQ!=='undefined'&&EVQ==='off'||/[?&]enc=off\b/.test(location.search)))setInterval(invTick,700);   /* ?ev=off・?enc=off(点検のために出来事を止める、もとからある印)の時は誘わない */
   sync()};
+
+ /* ---------- ルルが英会話カフェへ誘う(キング 2027-01-02「寄らない人問題は、ルルが強引に誘う形で解決してください」) ----------
+    いつ: コンパスを持っていない人が、その町のホテルに着いたあと(ホテルより先に街の場所へ行った人は、そこを1つ終えたあと)、地図に戻って落ち着いた時(約1.4秒)。断る選択肢はない。3つとも行く
+    カフェでもらわずに出てきた時は、ほかの場面を1つ終えたら、また誘う。出発の手続きに入ったあと・羽田では誘わない */
+ var IV=0,SKIP=0;
+ function place(){try{var c=CAF242._D().c,k=Object.keys(c).filter(function(x){return x!=='hnd'})[0];return k==='nbo'?PBY.eikai:PBY[k+'school']}catch(e){return null}}
+ function settled(){if(OM198.checkedIn())return true;return Object.keys(PBY).some(function(id){var g=TRIP.PLACEGRP[id];return !!g&&!/^hnd|_(arr|dep)$/.test(g)&&(PBY[id].v||[]).some(function(v){return (save.seen[v]||0)>0})})}
+ function clearMap(){var e=document.elementFromPoint(innerWidth/2,innerHeight*.55);return !!(e&&e.closest('#mapView'))}   /* 手紙・夜の1枚・ポケットなどが上に出ている間は待つ */
+ self.want=function(){try{return !window.__CHK&&!has()&&!SKIP&&G.view==='map'&&TRIP.inTrip()&&!/^(hdep|hret|sch|dep|sage)$/.test(MODE)&&!!place()&&!TRIP.lockedPlace(place().id)&&!OM198.walking()&&settled()&&!document.hidden&&$m('setView').hidden&&clearMap()}catch(e){return false}};
+ function invTick(){if(G.view==='scene'&&G.scene&&!CAFE.test(G.scene.vid||''))SKIP=0;if(!self.want()){IV=0;return}if(++IV<2)return;IV=0;self.invite()}
+ self.invite=function(){var pl=place();if(!pl||$m('wait242'))return;SKIP=1;css();try{CAF242.css()}catch(e){}
+  var o=el('div','vcinv'),lu=el('div','lu'),im=el('img'),q=el('div','q'),op=el('div','opt'),bs=[],used=0;o.id='wait242';o.setAttribute('role','dialog');im.alt='';im.src=ARTBASE+'npc/cd159-lulu.png';im.onerror=function(){im.remove()};lu.appendChild(im);q.appendChild(el('b','','LULU'));var tx=el('span','',pl.id==='eikai'?X.inv:X.invs);q.appendChild(tx);lu.appendChild(q);o.appendChild(lu);o.appendChild(op);
+  function sel(i){bs.forEach(function(b,j){b.className=j===i?'sel':''})}
+  X.go.forEach(function(t,i){var b=el('button','',pl.id==='eikai'?t:t.replace('英会話カフェ','英語スクール'));b.type='button';b.addEventListener('pointerenter',function(){if(!used)sel(i)});b.addEventListener('focus',function(){if(!used)sel(i)});
+   b.addEventListener('click',function(){if(used)return;used=1;sel(i);bs.forEach(function(x){x.disabled=true});tx.textContent=X.yay;try{Snd.jingle('pass')}catch(e){}setTimeout(function(){o.remove();if(G.view!=='map')return;OM198.goTo(pl.id,function(){enterPlace(pl.id)})},1100)});bs.push(b);op.appendChild(b)});
+  document.body.appendChild(o);sel(0)};
  return self})();
 try{window.VCOMP=VCOMP;VCOMP.init()}catch(e){window.__vcerr=String(e)}
 
