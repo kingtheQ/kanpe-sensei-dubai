@@ -6,7 +6,11 @@ var STORY2=(function(){
  function artImgS(f){var i=new Image();i.src='a/s2/'+f;return i}
  function now(){return performance.now()}
  function ok(i){return i.complete&&i.naturalWidth>0}
- function reset(){A={};K={};C={}}
+ function reset(){A={};K={};C={};view()}
+ /* ---- 寄り: 出来事の所だけ、絵を大きく見せる(小さい人の動きが見えるように)。引き=view() ---- */
+ function view(x,y,w,ms){var s=cvA.style;s.transformOrigin='0 0';s.transition=ms?'transform '+ms+'ms ease-out,clip-path '+ms+'ms ease-out':'none';
+  if(w==null){s.transform='';s.clipPath='';return}var h=w*.625,z=1536/w;s.transform='scale('+z.toFixed(4)+') translate('+(-x/15.36).toFixed(3)+'%,'+(-y/9.6).toFixed(3)+'%)';
+  s.clipPath='inset('+(y/9.6).toFixed(3)+'% '+((1536-x-w)/15.36).toFixed(3)+'% '+((960-y-h)/9.6).toFixed(3)+'% '+(x/15.36).toFixed(3)+'%)'}
  /* キングの描かれた大きさ(店の人をそろえる)と、カウンターの店の人の場所を覚える */
  var P=CanvasRenderingContext2D.prototype,f0=P.drawImage;
  P.drawImage=function(im){try{if(im&&im.src&&/hall-king-back|tk-king-back/.test(im.src)&&this===ca){var a=arguments,n=a.length,y=n===9?a[6]:a[2],h=n===9?a[8]:n===5?a[4]:im.naturalHeight;if(K.t!==t){K={t:t,y0:y,y1:y+h}}else{K.y0=Math.min(K.y0,y);K.y1=Math.max(K.y1,y+h)}}}catch(e){}return f0.apply(this,arguments)};
@@ -21,13 +25,16 @@ var STORY2=(function(){
  /* ---- 出来事 ---- */
  function steps(ms,gap){for(var x=0;x<ms;x+=gap)later(x,foot)}
  var EV={
-  eat:function(go){A.g1=1;A.eat={t0:now(),n:3,per:560,from:[678,595]};[620,1180,1740].forEach(function(x){later(x,crunch)});later(2350,function(){A.eat=null;A.crumb=1;go()})},
-  notice:function(go){A.mark=now();A.hop=now();beep([[880,0],[1320,.07]]);later(1000,function(){A.mark=0;go()})},
+  eat:function(go){view(200,282,1000,700);later(650,function(){A.g1=1;A.eat={t0:now(),n:3,hold:2,per:560,from:[678,595]};[620,1180].forEach(function(x){later(x,crunch)});later(1700,go)})},   /* 食べ終わらないうちに、ルルが気づく */
+  notice:function(go){A.eat=null;A.crumb=1;A.mark=now();A.hop=now();beep([[880,0],[1320,.07]]);later(1000,function(){A.mark=0;go()})},
   eat2:function(go){A.g2=1;A.eat={t0:now(),n:2,per:620,from:[786,595]};[680,1300].forEach(function(x){later(x,crunch)});later(1750,function(){A.eat=null;go()})},
-  run:function(go){A.man={x0:-140,x1:470,t0:now(),ms:1500};A.ticket=1;steps(1450,170);later(1750,function(){A.puff=1;go()})},
-  leave:function(go){A.puff=0;A.man={x0:470,x1:-160,t0:now(),ms:1700};steps(1600,190);later(1900,function(){A.man=null;A.box=1;beep([[660,0],[880,.09]]);later(500,go)})},
-  wave:function(go){A.box=0;A.man={x0:-160,x1:190,t0:now(),ms:700};steps(650,170);later(900,function(){A.hop=now();go()})}};
+  run:function(go){view(290,345,820,600);A.man={x0:150,x1:490,t0:now(),ms:1500};A.ticket=1;steps(1450,170);later(1750,function(){A.puff=1;go()})},
+  leave:function(go){A.puff=0;A.man={x0:490,x1:180,t0:now(),ms:1700};steps(1600,190);later(1900,function(){A.man=null;A.box=1;beep([[660,0],[880,.09]]);later(500,go)})},
+  wave:function(go){A.box=0;A.man={x0:180,x1:380,t0:now(),ms:700};steps(650,170);later(900,function(){A.hop=now();go()})}};
  var nt0=npcTurn;npcTurn=function(){var S=G.scene,k=!G.camp&&on()&&S.d.ev2[G.ti];if(G.ti===2&&A.ticket&&!G.camp)A.ticket=0;if(k&&!S['ev'+G.ti]){S['ev'+G.ti]=1;A.ev=[S.vid,G.ti];clearPanel();G.phase='npc';setMsgInstant('','');EV[k](nt0);return}return nt0()};
+ /* 自分の番のあとの決まり文句(Certainly. など)と、場面の終わりの褒め言葉は、話の流れを切るので入れない */
+ var as0=ackSkip;ackSkip=function(){return on()||as0()};
+ var av0=advance;advance=function(){if(on()&&!G.camp){var T=G.scene.turns[G.ti];if(G.ti===G.scene.turns.length-1&&(!T.rep||T.repd)){G.ti++;G.phase='clear';clearPanel();if(G.scene.vid==='s2_gate')Snd.jingle('clear');later(900,finishScene);return}}return av0.apply(this,arguments)};
  var ss0=startScene;startScene=function(){reset();return ss0.apply(this,arguments)};
  /* ---- 絵 ---- */
  function r(c,x,y,w,h){ca.fillStyle=c;ca.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -39,11 +46,11 @@ var STORY2=(function(){
   if(A.g1&&ok(gone))f0.call(ca,gone,622,552);if(A.g2&&ok(gone2))f0.call(ca,gone2,731,552);
   if(!C.z)return;var mx=C.x,my=C.top+47*C.z;
   if(A.crumb){r('#c9772b',mx-18,my+6,5,5);r('#f0b24a',mx+14,my+2,5,5);r('#c9772b',mx+22,my+9,4,4)}
-  if(A.eat){var e=now()-A.eat.t0,p=Math.min(1,e/380),n=Math.max(0,Math.min(A.eat.n,Math.floor((e-60)/A.eat.per))),z=.72,w=tart.naturalWidth*z,h=tart.naturalHeight*z,x=A.eat.from[0]+(mx-A.eat.from[0])*p,y=A.eat.from[1]+(my+14-A.eat.from[1])*p;if(n<A.eat.n)bitten(x-w/2,y-h/2+(p>=1&&Math.floor(e/140)%2?3:0),z,n);if(p>=1&&n>0)for(var i=0;i<3;i++)r(i%2?'#f0b24a':'#c9772b',mx-30+i*28,my+30+((e/9+i*13)%34),5,5)}
+  if(A.eat){var e=now()-A.eat.t0,p=Math.min(1,e/380),n=Math.max(0,Math.min(A.eat.hold||A.eat.n,Math.floor((e-60)/A.eat.per))),z=.72,w=tart.naturalWidth*z,h=tart.naturalHeight*z,x=A.eat.from[0]+(mx-A.eat.from[0])*p,y=A.eat.from[1]+(my+14-A.eat.from[1])*p;if(n<A.eat.n)bitten(x-w/2,y-h/2+(p>=1&&Math.floor(e/140)%2?3:0),z,n);if(p>=1&&n>0)for(var i=0;i<3;i++)r(i%2?'#f0b24a':'#c9772b',mx-30+i*28,my+30+((e/9+i*13)%34),5,5)}
   if(A.mark)bang(mx,C.top-4);
-  var T=G.scene.turns[4];if(T&&T.repd&&G.ti===4)boxShut(880,536)}
+  var T=G.scene.turns[4];if(T&&T.repd)boxShut(880,536)}
  function boxShut(x,y){r('#5b2f17',x,y,132,76);r('#c8733a',x+5,y+5,122,66);r('#e0915a',x+5,y+5,122,16);r('#fff6e0',x+58,y+5,16,66)}
- function boxOpen(){var x=438,y=180,w=660,h=300;r('#05070f',x-10,y-10,w+20,h+20);r('#f4f1e8',x-5,y-5,w+10,h+10);r('#8a4a24',x,y,w,h);r('#c8733a',x+14,y+14,w-28,h-28);r('#fff6e0',x+30,y+30,w-60,h-60);var z=1.62;[0,1,2].forEach(function(i){bitten(x+50+i*195,y+92,z,i===2?1:0)});if(Math.floor(now()/420)%2)r('#ffc72c',x+50+2*195+40,y+52,20,20),r('#ffc72c',x+50+2*195+46,y+72,8,8)}
+ function boxOpen(){var x=370,y=362,w=660,h=290;r('#05070f',x-10,y-10,w+20,h+20);r('#f4f1e8',x-5,y-5,w+10,h+10);r('#8a4a24',x,y,w,h);r('#c8733a',x+14,y+14,w-28,h-28);r('#fff6e0',x+30,y+30,w-60,h-60);var z=1.62;[0,1,2].forEach(function(i){bitten(x+50+i*195,y+92,z,i===2?1:0)});if(Math.floor(now()/420)%2)r('#ffc72c',x+50+2*195+40,y+52,20,20),r('#ffc72c',x+50+2*195+46,y+72,8,8)}
  function manAt(){var m=A.man;if(!m)return null;var e=(now()-m.t0)/m.ms,p=Math.max(0,Math.min(1,e));return {x:m.x0+(m.x1-m.x0)*p,mv:p<1,e:now()-m.t0}}
  function drawGate(){
   var m=manAt();if(m&&ok(man)&&K.y1){var H=Math.round((K.y1-K.y0)*1.04),W=Math.round(man.naturalWidth*H/man.naturalHeight),by=K.y1,hop=m.mv?Math.round(Math.abs(Math.sin(m.e/85))*18):A.hop?hopY(now()-A.hop,420,24):0,pf=A.puff&&!m.mv?(Math.floor(now()/230)%2?5:0):0;

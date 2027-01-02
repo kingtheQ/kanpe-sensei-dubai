@@ -24,7 +24,7 @@ GATE = [
  ('npc', "Wait! Wait! You left your ticket!", "*Thank* you *so* *much*!", ''),
  ('npc', "I ran. I never run.", "Are you *okay*?", ''),
  ('npc', "No. I need a cake.", "*Go* and *eat* *two*!", "Two? I like you!"),
- ('lulu', "Three cakes! We bought two. And this one has a bite!", "He *ate* it!", ''),
+ ('lulu', "Three? We bought two! Look, a bite!", "He *ate* it!", ''),
  ('npc', "It was a good one! See you!", "*See* you *again*!", ''),
 ]
 GATE_EV = {1: 'run', 4: 'leave', 5: 'wave'}

@@ -10,7 +10,7 @@ var SC30=(function(){
  var V=/*VOICE*/{},Au={},live=null,say1=say,stop1=stopSay;
  function quiet(){if(live){var a=live;live=null;a.onended=a.onerror=null;try{a.pause()}catch(e){}}}
  stopSay=function(){quiet();return stop1.apply(this,arguments)};
- say=function(text,rate,pitch,done,who){var S=G.scene,who2=who==='npc'?(S&&S.d&&S.d.staff)||'lulu':who==='demo'?'demo':'lulu',f=(V[who2]||{})[text];
+ say=function(text,rate,pitch,done,who){var S=G.scene,T=S&&S.turns&&S.turns[G.ti],who2=who==='npc'&&!(T&&T.cx&&T.npc===text)?(S&&S.d&&S.d.staff)||'lulu':who==='demo'?'demo':'lulu',f=(V[who2]||{})[text];
   if(!f)return say1(text,rate,pitch,done,who);quiet();var a=Au[f]||(Au[f]=new Audio('v/'+f)),d=0;function fin(){if(d)return;d=1;if(live===a)live=null;if(done)done()}function alt(){if(live===a)live=null;if(!d){d=1;say1(text,rate,pitch,done,who)}}
   live=a;a.onended=fin;a.onerror=alt;try{a.currentTime=0}catch(e){}var p=a.play();if(p&&p.catch)p.catch(function(){if(live===a)alt()})};
  /* 1本の短い話: お菓子の店 → 搭乗ゲート */

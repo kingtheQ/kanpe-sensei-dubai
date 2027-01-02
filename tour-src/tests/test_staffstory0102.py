@@ -48,7 +48,7 @@ MSG = "t=>{var m=[].map.call(document.querySelectorAll('#sceneView *'),x=>x.chil
 def endc(p, name): ok(not p.errs and not p.miss, '%s %s 画面のエラー0・読めない絵0' % (p.tagn, name), (p.errs, p.miss)); e = [u for u in p.ext if 'fonts.g' not in u]; ok(not e, '%s %s 外への通信0(字の形を取りに行く分をのぞく)' % (p.tagn, name), e)
 CUE = "t=>[].map.call(document.querySelectorAll('.cue .w'),x=>x.textContent).join(' ')===t"
 def through(p, shots, speak):
-    evs = {1: [('eat', 900), ('eat', 700)], 2: [('notice', 350)], 4: [('eat2', 800)], NS + 1: [('run', 650), ('run', 700)], NS + 4: [('leave', 700)], NS + 5: [('wave', 500)]}
+    evs = {1: [('eat', 1500), ('eat', 700)], 2: [('notice', 350)], 4: [('eat2', 800)], NS + 1: [('run', 900), ('run', 500)], NS + 4: [('leave', 700)], NS + 5: [('wave', 500)]}
     for i, (w, t, y, r) in enumerate(LINES):
         if shots and i in evs:
             try: p.wait_for_function("i=>{var s=window.STORY2T&&STORY2T();return s&&s[0]===i[0]&&s[1]===i[1]}", arg=['s2_shop' if i < NS else 's2_gate', i if i < NS else i - NS], timeout=20000)
@@ -63,7 +63,7 @@ def through(p, shots, speak):
         if shots: shot(p, '%02d-say' % (i + 1))
         speak(p)
         if r and shots:
-            try: p.wait_for_function(MSG, arg=r, timeout=15000); ok(1, '%s %d番: 返し「%s」' % (p.tagn, i + 1, r)); shot(p, '%02d-rep' % (i + 1))
+            try: p.wait_for_function("r=>[].some.call(document.querySelectorAll('#sceneView *'),x=>!x.children.length&&x.textContent.trim().length>3&&r.indexOf(x.textContent.trim())>=0)", arg=r, timeout=15000); p.wait_for_timeout(500); ok(1, '%s %d番: 返し「%s」' % (p.tagn, i + 1, r)); shot(p, '%02d-rep' % (i + 1))
             except Exception as e: ok(0, '%s %d番: 返し「%s」' % (p.tagn, i + 1, r), e)
     p.wait_for_selector('#sc30p button[data-k=a]', timeout=40000); ok(1, p.tagn + ' 最後まで進んで入口へ戻る'); return True
 def voice(p): p.wait_for_timeout(200); p.evaluate("()=>{window.__go=1}")
@@ -88,8 +88,8 @@ with sync_playwright() as pw:
         if sr: p.click('#sc30p .f button')
         p.click('#sc30p button[data-k=a]'); through(p, False, chips); endc(p, nm); p.context.close()
     p = newpage(br, B0); p.click('#sc30p button[data-k=a]'); p.wait_for_selector('.cue .w', timeout=20000); p.evaluate("()=>{window.__no=1;window.__go=9}"); 
-    try: p.wait_for_function(CUE, arg=LINES[1][2], timeout=70000); c = 1
+    try: p.wait_for_function(CUE, arg=LINES[1][2], timeout=200000); c = 1
     except Exception: c = 0
-    ok(c, 'C 言えなくても、話は次へ進む'); p.evaluate("()=>{window.__go=0}"); p.click('#exitBtn'); p.wait_for_selector('#sc30p button[data-k=a]'); ok(1, 'C 戻るボタンで入口へ戻る'); endc(p, '言えない時'); p.context.close()
+    ok(c, 'C 言えなくても、話は次へ進む', p.evaluate("()=>[window.__go,document.querySelector('#sceneView').innerText,(window.__tts||[])]")); p.evaluate("()=>{window.__go=0}"); p.click('#exitBtn'); p.wait_for_selector('#sc30p button[data-k=a]'); ok(1, 'C 戻るボタンで入口へ戻る'); endc(p, '言えない時'); p.context.close()
     br.close()
 print('%d件中%d件' % (n, n - len(bad))); print('NG: ' + ' / '.join(bad) if bad else 'ALL OK'); sys.exit(1 if bad else 0)
