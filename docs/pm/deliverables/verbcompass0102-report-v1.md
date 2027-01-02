@@ -47,6 +47,13 @@
 | 本編の答えの文 | 3,328 |
 | そのうち、質問と同じ動詞が光る | 1,089 |
 
+### 質問と答えで動詞の形がかわる時(本編の実際の文)
+| 質問 | 答え | 光り方 |
+|---|---|---|
+| Did you see …? | Yes! We **saw** a lion! | see → saw で光る |
+| … did you buy …? | I **bought** it on my phone. | buy → bought で光る |
+| Did you sleep well? | Yes, very well. The bed was great. | 答えに sleep も did もないので、光るものがない |
+
 正解表は `tests/fixtures/verbcompass0102.txt`。答えの文が光らない残りは、答えに同じ動詞がない(Would you like a bag? → Yes, please.)。
 
 ## もらう所の細かい決まり
