@@ -2920,7 +2920,7 @@ print('missing IPA (rome):', missing)
 dz = sub('zur_')
 main = MAIN_ZUR % dict(dlg=J(frm(dz, 'zur')), sp=SPZ + SPMER, bg=BGZ, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(ZARR), city=J(ZCITY), dep=J(ZDEP), opt=J(ZOPT), ids=J(ZUR_IDS))
 main += _rd('check.js', main, 'zurich')
-_ZID = {'zur_arr1': 'zurarr1', 'zur_locker1': 'zurlock', 'zur_tram1': 'zurtram', 'zur_info1': 'zurinfo', 'zur_cafe1': 'zurcafe', 'zur_shop1': 'zurshop', 'zur_hotel1': 'zurhotel',
+_ZID = {'zur_arr1': 'zurarr1', 'zur_locker1': 'zurlock', 'zur_tram1': 'zurtram', 'zur_info1': 'zurinfo', 'zur_cafe1': 'zurcafe', 'zur_shop1': 'zurshop', 'zur_hotel1': 'zurlob',
         'zur_dep_board1': 'zurboard', 'zur_dep_ticket1': 'zurticket', 'zur_dep_train1': 'zurtrain',
         # 2026-12-16 ボリューム増量: 街の通り(zurich-street)・ホテル(zurich-hotel)を借りる。足りない背景は報告書(zur-volume-report-v1.md)に一覧
         'zur_bahnhofstrasse': 'zurwshop', 'zur_bahnhofstrasse_choc': 'zurwshop', 'zur_fondue_1': 'zurfond', 'zur_fondue_neighbor': 'zurfond', 'zur_fondue_bill': 'zurfond',

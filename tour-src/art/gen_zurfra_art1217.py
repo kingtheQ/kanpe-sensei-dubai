@@ -6,7 +6,7 @@ sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # 話者 → 素材。チューリッヒの話し相手17人は 2026-12-17 の専用の絵(n1217h<頭px>-<話者>。tour-src/art/prep_zur_chars1217.py)、z_zone・z_lost は art.js の zurtram。フランクフルトの話し相手19人も 2026-12-17 の専用の絵(tour-src/art/prep_fra_chars1217.py。f_baker2 は art.js の frafbakery、f_tram は以前の絵のまま)。
 # 注意: art.js のこのブロックはここから作り直すので、絵を差し替えるときは art.js ではなくここを直す(恒常テスト test_zurfra_gen_sync.py が食い違いを見つける)。head: 56=w-/t-/o-front-officer、112=o-front-woman
-SPR = {'z_watch': ('n1217h107-z_watch', 0), 'z_choc': ('n1217h107-z_choc', 0), 'z_linden': ('n1217h123-z_linden', 88), 'z_gross': ('n1217h131-z_gross', 88),
+SPR = {'z_front': ('n145h56-z_front', 70), 'z_watch': ('n1217h107-z_watch', 0), 'z_choc': ('n1217h107-z_choc', 0), 'z_linden': ('n1217h123-z_linden', 88), 'z_gross': ('n1217h131-z_gross', 88),
        'z_alley': ('n1217h116-z_alley', 130), 'z_cheese': ('n1217h152-z_cheese', 0), 'z_fondue': ('n1217h193-z_fondue', 144), 'z_fneigh': ('n1217h193-z_fneigh', 150),
        'z_fbill': ('n1217h193-z_fbill', 138), 'z_frau': ('n1217h123-z_frau', 80), 'z_boat': ('n1217h123-z_boat', 126), 'z_lake': ('n1217h116-z_lake', 69),
        'z_lindt': ('n1217h118-z_lindt', 0), 'z_choc2': ('n1217h118-z_choc2', 0), 'z_bfast': ('n1217h193-z_bfast', 99), 'z_checkout': ('n1217h107-z_checkout', 0),
@@ -16,7 +16,7 @@ SPR = {'z_watch': ('n1217h107-z_watch', 0), 'z_choc': ('n1217h107-z_choc', 0), '
        'f_fruit': ('n1217h118-f_fruit', 0), 'f_wurst': ('n1217h118-f_wurst', 0), 'f_cheese': ('n1217h118-f_cheese', 0), 'f_bridge': ('n1217h185-f_bridge', 133),
        'f_goethe': ('n1217h154-f_goethe', 98), 'f_museum': ('n1217h118-f_museum', 0), 'f_tower': ('n1217h118-f_tower', 0), 'f_deck': ('n1217h131-f_deck', 90),
        'f_night': ('n1217h185-f_night', 106), 'f_bfast': ('n1217h193-f_bfast', 97), 'f_checkout': ('n1217h118-f_checkout', 0)}
-HEAD = lambda n: int(re.match(r'n1217h(\d+)-', n).group(1)) if n.startswith('n1217h') else 112 if n.startswith('o-front-woman') else {'o-front-officer-blue': 54, 'o-front-officer-green-1': 58}.get(n, 56)   # art.js の ARTNHEAD と同じ
+HEAD = lambda n: int(re.match(r'n1217h(\d+)-', n).group(1)) if n.startswith('n1217h') else 56 if n.startswith('n145h56-') else 112 if n.startswith('o-front-woman') else {'o-front-officer-blue': 54, 'o-front-officer-green-1': 58}.get(n, 56)   # art.js の ARTNHEAD と同じ
 CL = 190   # カウンターの向こうの係員: 見える高さ(f を掛ける前。頭118px＋胸まで)
 # id: (背景, ルルx, キングx, 足もと by, 倍率f(ARTBG253と同じ値), {話者: 立つ人 (x, by) / カウンター ('c', x, clip)})
 E = [
@@ -24,7 +24,7 @@ E = [
  ('zurchoc', 'zur-chocolate.png', 900, 1040, 905, 1.0, {'z_lindt': ('c', 1260, 640), 'z_choc2': ('c', 1260, 640)}),
  ('zurfond', 'zur-fondue.png', 1010, 1150, 905, 1.25, {'z_fondue': ('p', 640, 845), 'z_fneigh': ('p', 640, 845), 'z_fbill': ('p', 640, 845)}),
  ('zurbf', 'zur-breakfast.png', 330, 470, 905, 1.25, {'z_bfast': ('p', 840, 845)}),
- ('zurlob', 'zur-lobby.png', 420, 560, 905, 1.1, {'z_checkout': ('c', 760, 582)}),
+ ('zurlob', 'zur-lobby.png', 420, 560, 905, 1.1, {'z_front': ('c', 760, 582), 'z_checkout': ('c', 760, 582)}),
  ('zurlind', 'zur-lindenhof.png', 560, 700, 905, 0.8, {'z_linden': ('p', 900, 845)}),
  ('zurgross', 'zur-grossmunster.png', 560, 700, 905, 0.85, {'z_gross': ('p', 900, 845)}),
  ('zurfrau', 'zur-fraumunster.png', 1130, 1270, 905, 0.8, {'z_frau': ('p', 1440, 845)}),
