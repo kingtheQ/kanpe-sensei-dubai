@@ -78,6 +78,7 @@ def mk(br, relay, extra=''):
     p = ctx.new_page(); p.route(re.compile(r'/tour/(\w+/)?index\.html'), hooked); return ctx, p
 def go(p, city):
     p.goto(base + '/tour/%sindex.html' % (city + '/' if city else '')); p.wait_for_function('()=>window.__T&&window.__T.FT', timeout=30000); p.wait_for_timeout(900)
+    p.evaluate("()=>{var k=__T.save.keep;__T.save.keep=Object.assign({},k&&typeof k==='object'?k:{},{it_vcomp:1});VCOMP.set(false)}")   # 2027-01-02: 動詞のコンパスをもう持っている人(オフ)で始める。はじめての人は、あいさつのあと先生がコンパスをくれて、ルルが地図で誘う(その流れは test_verbcompass0102_ui.py が見る)
     try: p.wait_for_selector('.trip-ov', timeout=2000)
     except Exception: pass
     clear(p)

@@ -83,6 +83,7 @@ def clear(p, t=6000):
     while time.time() < end and p.evaluate("()=>{var o=document.querySelector('.trip-ov');if(o){o.click();return 1}var s=document.getElementById('sch208');if(s&&!s.hidden){var b=[].filter.call(s.querySelectorAll('button'),function(x){return x.textContent==='No'})[0];if(b)b.click();return 1}return 0}"): p.wait_for_timeout(350)
 def go(p, city):
     p.goto(base + '/tour/%sindex.html' % (city + '/' if city else '')); p.wait_for_function('()=>window.__T&&window.__T.FT', timeout=30000); p.wait_for_timeout(900)
+    p.evaluate("()=>{var k=__T.save.keep;__T.save.keep=Object.assign({},k&&typeof k==='object'?k:{},{it_vcomp:1});VCOMP.set(false)}")   # 2027-01-02: 動詞のコンパスをもう持っている人(オフ)で始める。はじめての人は、あいさつのあと先生がコンパスをくれて、ルルが地図で誘う(その流れは test_verbcompass0102_ui.py が見る)
     try: p.wait_for_selector('.trip-ov', timeout=2000)
     except Exception: pass
     clear(p)
