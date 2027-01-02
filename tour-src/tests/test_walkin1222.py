@@ -69,6 +69,7 @@ PAGES = ['', 'doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'lond
 CODE = {'': 'nbo', 'doha': 'doh', 'rovaniemi': 'rvn', 'athens': 'ath', 'rome': 'rom', 'zurich': 'zur', 'frankfurt': 'fra', 'london': 'lon', 'lisbon': 'lis', 'newyork': 'nyc', 'honolulu': 'hnl', 'sydney': 'syd', 'singapore': 'sin', 'bangkok': 'bkk'}
 SAMPLE = """()=>{var S=__T.G.scene,P=S&&S.wk1222,L=P&&P.last;return {vid:S&&S.vid,t0:P?P.t0:null,st:L?L.st:null,x:L?L.x:null,f:L?L.f:null,i:L?L.i:null,h:L?L.h:null,flip:L?L.flip:null,
  hid:document.body.classList.contains('wk1222in'),msg:document.getElementById('msgText').textContent,who:document.getElementById('who').textContent,phase:__T.G.phase,
+ ch:[].filter.call(document.querySelectorAll('#panel .dq,#panel .jcard,#panel .cue,#panel .btn.go'),function(b){return b.offsetParent}).length,
  P:P?{n:P.n,ms:P.ms,step:P.step,xs:P.xs,by:P.by,W:P.W,H:P.H,side:P.side,z:P.z,k:P.k,back:P.back}:null,view:__T.G.view}}"""
 def run_walk(pg, start_js, arg=None, vid=None):
     """場面を始めて、歩き→止まる→吹き出しまでを 35ms おきに記録する"""
@@ -77,7 +78,7 @@ def run_walk(pg, start_js, arg=None, vid=None):
         s = pg.evaluate(SAMPLE)
         if vid and s['vid'] != vid: pg.wait_for_timeout(35); continue
         rec.append(s)
-        if s['P'] and s['st'] in ('stop', 'front') and not s['hid'] and s['msg']: break
+        if s['P'] and s['st'] in ('stop', 'front') and not s['hid'] and (s['msg'] or s['ch']): break
         pg.wait_for_timeout(35)
     return r, rec
 def check(tag, rec, walk=True):
@@ -98,7 +99,8 @@ def check(tag, rec, walk=True):
         ok(P['n'] * P['ms'] <= W.MAX_MS + W.FAST_MS * 3, '%s: 歩きは長すぎない(%dms)' % (tag, P['n'] * P['ms']))
     end = rec[-1]
     ok(end['st'] in ('stop', 'front') and end['x'] == P['xs'] and (not walk or end['f'] in (1, 3) or end['st'] == 'front'), '%s: キングのとなりで止まる(足を閉じたコマ)' % tag, end)
-    ok(not end['hid'] and end['msg'] != '', '%s: 止まってから吹き出しが出る' % tag, end)
+    # 2027-01-02: ドーハから先は、場面の前の日本語を出さないので、台詞の欄が空で GO! だけの番もある
+    ok(not end['hid'] and (end['msg'] != '' or end.get('ch', 0) > 0), '%s: 止まってから吹き出しか、次に押すもの(GO!・選ぶ文)が出る' % tag, end)
     ok(6 <= P['xs'] - P['W'] * .38 and P['xs'] + P['W'] * .38 <= 1530, '%s: 止まった人が画面の中におさまる' % tag, P)
     return P
 def size(tag, pg):
