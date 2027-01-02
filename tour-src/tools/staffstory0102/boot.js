@@ -17,7 +17,7 @@ var SC30=(function(){
  /* 1本の短い話: お菓子の店 → 搭乗ゲート */
  function play(v){home(false);startVid(pl,v,'sc30')}
  function card(t,f){G.sid++;clearTimers();stopSay();var o=E('div','',t);o.id='sc30go';document.body.appendChild(o);var d=0;function go(){if(d)return;d=1;f();setTimeout(function(){o.style.opacity=0;setTimeout(function(){o.remove()},420)},200)}o.addEventListener('click',go);setTimeout(go,1300)}
- function end(S){if(S.vid==='s2_shop')card('とうじょうゲート',function(){play('s2_gate')});else if(S.vid==='s2_gate'){MEET3.met();card('またね',function(){home(true)})}else card('またね',function(){home(true)})}
+ function end(S){if(S.vid==='s2_shop')card('とうじょうゲート',function(){play('s2_gate')});else{if(S.vid==='s2_gate')MEET3.met();card('またね',function(){S.sc30done=0;showMap()})}}
  /* はじめの1回だけ: マイクの許可を、入口で済ませる */
  var asked=false;
  function gate(go){var ok=null;try{ok=localStorage.getItem('sc30-mic')}catch(e){}if(ok==='1'||asked||!SR||PREF.silent||window.__sr!=null){go();return}asked=true;note('マイクやAIの許可を聞かれたら「許可」をえらんでください。');

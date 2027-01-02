@@ -8,9 +8,11 @@ var STORY2=(function(){
  function ok(i){return i.complete&&i.naturalWidth>0}
  function reset(){A={};K={};C={};view()}
  /* ---- 寄り: 出来事の所だけ、絵を大きく見せる(小さい人の動きが見えるように)。引き=view() ---- */
- function view(x,y,w,ms){var s=cvA.style;s.transformOrigin='0 0';s.transition=ms?'transform '+ms+'ms ease-out,clip-path '+ms+'ms ease-out':'none';
-  if(w==null){s.transform='';s.clipPath='';return}var h=w*.625,z=1536/w;s.transform='scale('+z.toFixed(4)+') translate('+(-x/15.36).toFixed(3)+'%,'+(-y/9.6).toFixed(3)+'%)';
-  s.clipPath='inset('+(y/9.6).toFixed(3)+'% '+((1536-x-w)/15.36).toFixed(3)+'% '+((960-y-h)/9.6).toFixed(3)+'% '+(x/15.36).toFixed(3)+'%)'}
+ /* 2027-01-02 直し: ページの見た目の拡大(CSS)だと横幅がはみ出し、絵のマイクが画面の外へ出ていた。描き終えた絵の中で、見せる所だけを引きのばす */
+ var V0=[0,0,1536],V1=V0,VT=0,VM=0;
+ function rect(){var p=VM?Math.min(1,(now()-VT)/VM):1;p=1-(1-p)*(1-p);return [0,1,2].map(function(i){return V0[i]+(V1[i]-V0[i])*p})}
+ function view(x,y,w,ms){V0=ms?rect():[x||0,y||0,w||1536];V1=[x||0,y||0,w||1536];VT=now();VM=ms||0}
+ function zoom(){var q=rect();if(q[2]>=1535)return;ca.save();ca.setTransform(1,0,0,1,0,0);ca.imageSmoothingEnabled=false;f0.call(ca,cvA,Math.round(q[0]),Math.round(q[1]),Math.round(q[2]),Math.round(q[2]*.625),0,0,1536,960);ca.restore()}
  /* キングの描かれた大きさ(店の人をそろえる)と、カウンターの店の人の場所を覚える */
  var P=CanvasRenderingContext2D.prototype,f0=P.drawImage;
  P.drawImage=function(im){try{if(im&&im.src&&/hall-king-back|tk-king-back/.test(im.src)&&this===ca){var a=arguments,n=a.length,y=n===9?a[6]:a[2],h=n===9?a[8]:n===5?a[4]:im.naturalHeight;if(K.t!==t){K={t:t,y0:y,y1:y+h}}else{K.y0=Math.min(K.y0,y);K.y1=Math.max(K.y1,y+h)}}}catch(e){}return f0.apply(this,arguments)};
@@ -79,6 +81,6 @@ var STORY2=(function(){
    if(A.ticket){var tx=m.x+W*.36,ty=by-H*.56-hop;r('#05070f',tx,ty,62,38);r('#ffffff',tx+4,ty+4,54,30);r('#2a6fd0',tx+4,ty+4,54,9);r('#05070f',tx+10,ty+19,22,4);r('#05070f',tx+10,ty+26,14,4)}
    if(SAYN240()&&speaker&&!luTalk)artBubble(m.x+W*.3,by-H-24)}
   if(A.box)boxOpen()}
- var ad0=artDep;artDep=function(){var x=ad0.apply(this,arguments);if(on()){if(G.scene.vid!=='s2_gate')drawShop();else drawGate()}return x};
+ var ad0=artDep;artDep=function(){var x=ad0.apply(this,arguments);if(on()){if(G.scene.vid!=='s2_gate')drawShop();else drawGate();zoom()}return x};
  window.STORY2T=function(){return A.ev};   /* 点検用: いま起きている出来事 */
  return {reset:reset,nibble:nibble,idea:idea,near:function(){view(200,282,1000,500)},st:function(){return A},ok:function(){return ok(gone)&&ok(gone2)&&ok(tart)&&ok(man)}}})();

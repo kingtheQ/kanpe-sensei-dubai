@@ -59,7 +59,7 @@ def through(p, shots, speak):
         ok(c, '%s %d番: 相手「%s」→ カンペ「%s」' % (p.tagn, i + 1, t, y), p.evaluate("()=>document.querySelector('#sceneView').innerText")[:300])
         if not c: return False
         ok(p.evaluate(MSG, t), '%s %d番: 相手の一言が画面に出ている' % (p.tagn, i + 1)); p.wait_for_timeout(350)
-        ok(p.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), '%s %d番: 横にはみ出さない' % (p.tagn, i + 1))
+        ok(p.evaluate("()=>innerWidth===screen.width&&document.documentElement.scrollWidth<=innerWidth&&(!document.querySelector('.cue')||!window.SpeechRecognition||document.querySelector('#sc30p .f button[aria-pressed=true]')||(r=>!!r&&r.width>20&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1)((document.querySelector('#micFab')||{getBoundingClientRect(){return null}}).getBoundingClientRect()))"), '%s %d番: 横にはみ出さず、絵のマイクが画面の中にある' % (p.tagn, i + 1))
         if shots: shot(p, '%02d-say' % (i + 1))
         speak(p)
         if r and shots:

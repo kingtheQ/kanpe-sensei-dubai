@@ -36,6 +36,7 @@ def shot(p, name):
     if SH: p.no += 1; p.screenshot(path='%s/%s-%02d-%s.jpg' % (SH, p.tagn, p.no, name), type='jpeg', quality=62)
 CUE = "t=>[].map.call(document.querySelectorAll('.cue .w'),x=>x.textContent).join(' ')===t"
 MSG = "t=>[].some.call(document.querySelectorAll('#sceneView *'),x=>!x.children.length&&x.textContent.trim()===t)"
+PART = "r=>[].some.call(document.querySelectorAll('#sceneView *'),x=>!x.children.length&&x.textContent.trim().length>3&&r.indexOf(x.textContent.trim())===0)"
 inner = lambda p: p.evaluate("()=>document.querySelector('#sceneView').innerText")[:300]
 def wait(p, f, arg, name, to=30000):
     try: p.wait_for_function(f, arg=arg, timeout=to); ok(1, p.tagn + ' ' + name); return True
@@ -46,12 +47,12 @@ def talk(p, v, w='', pics=True):   # 決まった会話の所
         if pics and i in M.EV[v]: p.wait_for_timeout(200); shot(p, '%s-%d-ev' % (v, i))
         if not wait(p, CUE, y.replace('*', ''), '%s %d番「%s」' % (v, i, t)): return False
         ok(p.evaluate(MSG, t), '%s %s %d番: 相手の一言が画面に出ている' % (p.tagn, v, i), inner(p)); p.wait_for_timeout(350)
-        ok(p.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), '%s %s %d番: 横にはみ出さない' % (p.tagn, v, i))
+        ok(p.evaluate("()=>innerWidth===screen.width&&document.documentElement.scrollWidth<=innerWidth&&(!document.querySelector('.cue')||!window.SpeechRecognition||document.querySelector('#sc30p .f button[aria-pressed=true]')||(r=>!!r&&r.width>20&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1)((document.querySelector('#micFab')||{getBoundingClientRect(){return null}}).getBoundingClientRect()))"), '%s %s %d番: 横にはみ出さず、絵のマイクが画面の中にある' % (p.tagn, v, i))
         if pics: shot(p, '%s-%d-say' % (v, i))
         p.evaluate("()=>{window.__go=1}")
         if r:
-            wait(p, MSG, r, '%s %d番: 返し「%s」' % (v, i, r), 15000)
-            if pics: shot(p, '%s-%d-rep' % (v, i))
+            wait(p, PART, r, '%s %d番: 返し「%s」' % (v, i, r), 15000)
+            if pics: p.wait_for_timeout(450); shot(p, '%s-%d-rep' % (v, i))
     return True
 def free(p, says, first, pics=True):
     p.wait_for_selector('.ftbox', timeout=20000); wait(p, MSG, first, '自由に話す所の始まり「%s」' % first)
@@ -81,7 +82,7 @@ with sync_playwright() as pw:
             p.wait_for_selector('.ftheard.live', timeout=20000); p.evaluate("x=>{window.__ft=[x];window.__go=1}", x); p.wait_for_timeout(3600)
         wait(p, MSG, M.fill(M.FT['byeW'], 'mango'), '別れの一言に、話した物が入る', 15000)
         if pic: shot(p, 'free-bye')
-        home(p); ok(mem(p) == dict(n=2, w='mango'), p.tagn + ' 残るのは、回数と言葉1つだけ', mem(p)); shot(p, 'home2')
+        home(p); ok(p.evaluate('()=>innerWidth') == w, p.tagn + ' 終わったあと、画面の幅が元のまま'); ok(mem(p) == dict(n=2, w='mango'), p.tagn + ' 残るのは、回数と言葉1つだけ', mem(p)); shot(p, 'home2')
         go(p); p.wait_for_timeout(300); talk(p, 's3_cake', 'mango', pic); free(p, ['I saw a dog'], M.OPEN['more'][0], False)
         sy = p.evaluate("()=>window.__sys"); ok('"mango"' in sy[-1] and '"mango"' not in sy[0], p.tagn + ' 前に話した物は、次に会った時の返事の材料に入る')
         p.evaluate("()=>{var b=[].filter.call(document.querySelectorAll('.ftbox button'),x=>x.textContent==='Bye')[0];b.click()}"); home(p); ok(mem(p) == dict(n=3, w='dog'), p.tagn + ' Bye のボタンでも終われる', mem(p))
