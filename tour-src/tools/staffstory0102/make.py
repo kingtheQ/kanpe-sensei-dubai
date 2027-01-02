@@ -2,8 +2,8 @@
 本編のページ・build.py は変えない。外へつなぐ所(中継・Azure・天気)は止める。"""
 import sys, os, re, json, shutil
 G, O = sys.argv[1:3]; V = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != '-' else None; F = sys.argv[4] if len(sys.argv) > 4 else None
-H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, G + '/tour-src'); import staffstory0102_data as D
-assert not D.check(), D.check()
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, G + '/tour-src'); import staffstory0102_data as D, staffmeet0102_data as M
+assert not D.check() and not M.check(), (D.check(), M.check())
 rd = lambda p: open(p, encoding='utf-8').read(); h = rd(G + '/tour/index.html')
 J = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 def rep(a, b, n=1):
@@ -12,15 +12,20 @@ def rep(a, b, n=1):
 def art(page, i):   # ほかの都市の場面の絵の置き方は、そのページで実際に使っている値を写す
     s = rd(G + '/tour/%s/index.html' % page); m = re.search(r"^ART\.%s=(\{.*\});$" % i, s, re.M); assert m, i; return m[1]
 vm = json.loads(rd(V + '/map.json')) if V else {}
-js = rd(G + '/tour-src/staffstory0102.js') + '\n' + rd(H + '/boot.js').replace('/*SCENES*/{}', J(D.scenes())).replace('/*SHOP*/{}', art('lisbon', 'cblispast')).replace('/*GATE*/{}', art('lisbon', 'cblisgate')).replace('/*VOICE*/{}', J(vm))
+js = rd(G + '/tour-src/staffstory0102.js') + '\n' + rd(H + '/boot.js').replace('/*SCENES*/{}', J(dict(D.scenes(), **M.scenes()))).replace('/*SHOP*/{}', art('lisbon', 'cblispast')).replace('/*GATE*/{}', art('lisbon', 'cblisgate')).replace('/*VOICE*/{}', J(vm)).replace('/*MEET3*/', rd(G + '/tour-src/staffmeet0102.js').replace('/*MEET*/null', J(M.page())))
 rep("var CHK=/[?&]check=1(?:&|#|$)/.test(location.search);", "var CHK=true;")
 rep("var P='chk1:'", "var P='s2b:'")
 rep("var ARTBASE='assets/art/';", "var ARTBASE='a/art/';")
+# 自由に話す部品: 送り先を、このページの中の返事に差しかえる
+i = h.index("function chatUrl(){return"); j = h.index('\n', i); h = h[:i] + "function chatUrl(){return 'page'}" + h[j:]
+X = "  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st.role"; rep(X, X.replace('fetch(', 'MEET3.chat('))
+rep('CHATWAIT=15000', 'CHATWAIT=60000')   # はじめの1回は、AIを使う許可の画面が出るので長く待つ
+rep('swaps:0,downMs:60000', 'swaps:0,downMs:5000')
 FT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">'
 if F: rep(FT, '<style>' + ''.join("@font-face{font-family:'M PLUS Rounded 1c';font-weight:%d;font-display:swap;src:url(f/%s-%d.woff2) format('woff2')%s}" % (w, s, w, u) for w in (500, 800) for s, u in (('japanese', ''), ('latin', ';unicode-range:U+0020-007E,U+00A0-00FF,U+2018-201D,U+2026'))) + '</style>')
 h = re.sub(r'<!--SW1225-->.*?<!--/SW1225-->', '', h, flags=re.S)
 rep("requestAnimationFrame(frame);\n})();", "\n" + js + "\nrequestAnimationFrame(frame);\n})();")
-h, n = re.subn(r'<title>[^<]*</title>', '<title>スタッフの人柄 試作2</title>\n<meta name="claude:search" content="ドット絵の英会話ゲームの試作。飛行機に乗る前のリスボンの空港で、お菓子屋の人とマイクで話す短い物語。人物の説明は出さず、した事と言った事で人柄が分かる。人物は作り話。">\n<script>/* 天気・中継へは つなぎに行かない */(function(){var f=window.fetch;window.fetch=function(u){if(/off\\.invalid/.test(String(u&&u.url||u)))return Promise.reject(new Error("off"));return f.apply(this,arguments)}})()</script>', h, count=1); assert n == 1
+h, n = re.subn(r'<title>[^<]*</title>', '<title>スタッフの人柄 試作3</title>\n<meta name="claude:search" content="ドット絵の英会話ゲームの試作。リスボンの空港のお菓子屋の人に、また会いに行って、マイクで自由に話す短い物語。話した好きな物が、次に行くと新しいお菓子になっている。人物は作り話。">\n<script>/* 天気・中継へは つなぎに行かない */(function(){var f=window.fetch;window.fetch=function(u){if(/off\\.invalid/.test(String(u&&u.url||u)))return Promise.reject(new Error("off"));return f.apply(this,arguments)}})()</script>', h, count=1); assert n == 1
 h = re.sub(r'https://kanpe-speech-relay[a-z0-9.\-]*workers\.dev', '', h).replace('https://api.open-meteo.com/', 'https://off.invalid/').replace('https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk', 'https://off.invalid/sdk')
 for bad in ('workers.dev', 'kanpe-speech-relay', 'jungood'): assert bad not in h, bad
 os.makedirs(O, exist_ok=True); open(O + '/index.html', 'w', encoding='utf-8').write(h)
