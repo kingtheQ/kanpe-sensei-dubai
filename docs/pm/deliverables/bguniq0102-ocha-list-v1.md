@@ -1,6 +1,6 @@
 # おちゃに渡す 背景の一覧(空港えいご物語・2027-01-02)
 
-違う場所で同じ背景を使っている所をなくすための76枚と、ローマのホテルのロビー1枚。合わせて77枚。
+違う場所で同じ背景を使っている所をなくすための76枚。
 
 ## 決まり
 - 大きさは横1536×縦960のPNG。透けた所なし。ファイル名は一覧の名前のまま(人物は描かない)
@@ -23,7 +23,7 @@
 |よく使う8色が占める広さ|66%|69%|65%以上|
 
 ## 描く順
-1. 優先1(30枚): 空港や駅の手続きの場所がちがうのに同じ絵で、台詞と食いちがう所。ホノルルのチェックイン・保安検査から
+1. 優先1(29枚): 空港や駅の手続きの場所がちがうのに同じ絵で、台詞と食いちがう所。ホノルルのチェックイン・保安検査から
 2. 優先2(32枚): 店・乗り物・宿
 3. 優先3(15枚): 同じ種類の場所の、別の一角
 
@@ -372,7 +372,7 @@
 - 位置見本: 位置見本/doha-hotel-morning-bit-位置.png(台の天板の上の線 y=568、相手は x=1040)
 - 下絵: 下絵写真/doha/hotel_front.jpg — ドーハのホテル Abraj Suites のロビー / Abraj Hotels & Real Estate / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:Abraj_Suites_Hotel_lobby_entrance,_Doha.jpg
 
-## ローマ(7枚)
+## ローマ(6枚)
 
 ### 48. ローマ空港駅 空港電車のホーム(優先3)
 - ファイル名: `rome-leonardo-platform-bit.png`
@@ -418,30 +418,23 @@
 - 下絵: 下絵写真/rome/termini_platform.jpg — ローマ・テルミニ駅 ホーム手前のコンコース / Mattes / Public domain / https://commons.wikimedia.org/wiki/File:Stazione_Termini_(Rome)_-_near_tracks.jpg
 - 下絵: 下絵写真/rome/termini_board.jpg — ローマ・テルミニ駅の発車案内板(地下通路) / Mattes / CC BY-SA 3.0 / https://commons.wikimedia.org/wiki/File:Electronic_departure_sign_at_Stazione_Termini_(Rome).jpg
 
-### 54. ローマのホテルのロビー(夕方)(優先1)
-- ファイル名: `rome-hotel-lobby-bit.png`
-- 要る絵: フロントの台、鍵の棚、夕方の窓の向こうに屋根の波とドーム。今は客室の絵でチェックインしているので、ロビーに替える
-- 場面: rom_hotel1
-- 位置見本: 位置見本/rome-hotel-lobby-bit-位置.png(台の天板の上の線 y=573、相手は x=960)
-- 下絵: 下絵写真/rome/hotel_lobby.jpg — イタリアのホテルの受付(トリエステ、ローマではない) / Air fans / CC0 / https://commons.wikimedia.org/wiki/File:Reception_Victoria_Hotel_Letterario_(Trieste).jpg
-
 ## フランクフルト(3枚)
 
-### 55. フランクフルト中央駅 ベーカリー(優先2)
+### 54. フランクフルト中央駅 ベーカリー(優先2)
 - ファイル名: `frankfurt-hbf-bakery-bit.png`
 - 要る絵: プレッツェル・チーズのパン・りんごのパンのケース、1〜3番の品書き
 - 場面: fra_bakery1 fra_bakery_2
 - 位置見本: 位置見本/frankfurt-hbf-bakery-bit-位置.png(台の天板の上の線 y=568、相手は x=1000)
 - 下絵: 下絵写真/frankfurt/bakery.jpg — フランクフルト中央駅 ホームのパン屋(ブレーツェルの店) / Joachim Seyferth / CC BY 4.0 / https://commons.wikimedia.org/wiki/File:Backwaren-Kiosk_auf_dem_Querbahnsteig_von_Frankfurt_am_Main_Hauptbahnhof.jpg
 
-### 56. フランクフルト中央駅 案内所(優先1)
+### 55. フランクフルト中央駅 案内所(優先1)
 - ファイル名: `frankfurt-hbf-info-bit.png`
 - 要る絵: 「Reisezentrum」の札、台、ロンドンまでの路線の地図
 - 場面: fra_info1
 - 位置見本: 位置見本/frankfurt-hbf-info-bit-位置.png(台の天板の上の線 y=568、相手は x=920)
 - 下絵: 下絵写真/frankfurt/reisezentrum.jpg — DBの案内所と旅行センター(ミュンヘン中央駅、フランクフルトではない) / Ousw / CC0 / https://commons.wikimedia.org/wiki/File:M%C3%BCnchen_Hauptbahnhof_DB_Information_und_DB_Reisezentrum.jpg
 
-### 57. フランクフルト中央駅 発車標(優先1)
+### 56. フランクフルト中央駅 発車標(優先1)
 - ファイル名: `frankfurt-hbf-board-bit.png`
 - 要る絵: 青い大きな「Abfahrt」の板(中の行はクロードが重ねる)、アーチの奥に電車
 - 場面: fra_dep_board1
@@ -450,28 +443,28 @@
 
 ## チューリッヒ(4枚)
 
-### 58. チューリッヒ中央駅 発車標(朝)(優先1)
+### 57. チューリッヒ中央駅 発車標(朝)(優先1)
 - ファイル名: `zurich-hb-board-bit.png`
 - 要る絵: 青い大きな板。赤い見出しの長距離の側に Frankfurt と Gleis の列(中の行はクロードが重ねる)
 - 場面: zur_dep_board1
 - 位置見本: 位置見本/zurich-hb-board-bit-位置.png(x228〜788・y148〜412 はクロードが重ねる(板の中の文字。枠と空の板だけ描く))
 - 下絵: 下絵写真/zurich/hb_board.jpg — チューリッヒ中央駅 横断ホールの発車案内板 / NAC / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:1_Zuerich_HB_Generalanzeiger_241124.jpg
 
-### 59. チューリッヒ中央駅 案内所(優先1)
+### 58. チューリッヒ中央駅 案内所(優先1)
 - ファイル名: `zurich-hb-info-bit.png`
 - 要る絵: 「Information」の札、台、町の地図、ホームと出口の矢印
 - 場面: zur_info1
 - 位置見本: 位置見本/zurich-hb-info-bit-位置.png(台の天板の上の線 y=568、相手は x=850)
 - 下絵: 下絵写真/zurich/hb_info.jpg — チューリッヒ中央駅 SBB案内所(きっぷは売らない案内だけの窓口) / Rudolf H. Boettcher / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:SBB_Infopoint.jpg
 
-### 60. トラム通りのカフェのテラス(優先2)
+### 59. トラム通りのカフェのテラス(優先2)
 - ファイル名: `zurich-tram-cafe-bit.png`
 - 要る絵: 石の建物のカフェ、外の丸い卓、奥に青いトラム(屋外・昼)
 - 場面: zur_cafe1
 - 位置見本: 位置見本/zurich-tram-cafe-bit-位置.png
 - 下絵: 下絵写真/zurich/cafe.jpg — チューリッヒ カフェ・オデオンのテラス(路面電車は窓に映るだけ) / Otto Normalverbraucher / CC BY-SA 2.0 AT / https://commons.wikimedia.org/wiki/File:Cafe_Odeon_Zurich.jpg
 
-### 61. トラム通りのキオスクのおみやげ屋(優先2)
+### 60. トラム通りのキオスクのおみやげ屋(優先2)
 - ファイル名: `zurich-kiosk-souvenir-bit.png`
 - 要る絵: チョコレートの箱、小さい時計、牛の鈴
 - 場面: zur_shop1
@@ -480,21 +473,21 @@
 
 ## リスボン(3枚)
 
-### 62. リスボン空港駅 改札(優先2)
+### 61. リスボン空港駅 改札(優先2)
 - ファイル名: `lisbon-metro-gates-bit.png`
 - 要る絵: 改札機、券売機、赤い線の帯
 - 場面: lis_metro_card
 - 位置見本: 位置見本/lisbon-metro-gates-bit-位置.png
 - 下絵: 下絵写真/lisbon/metro_gates.jpg — リスボン地下鉄 空港駅の改札 / Philip Mallis / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:Ticket_gates_at_entrance_to_Aeroporto_Metro_Station_in_Lisbon_Airport_in_Lisbon,_Portugal_(55066879907).jpg
 
-### 63. リスボン空港駅 入口(優先3)
+### 62. リスボン空港駅 入口(優先3)
 - ファイル名: `lisbon-metro-entrance-bit.png`
 - 要る絵: 地下への階段、赤い線の路線図(Aeroporto)、バスの矢印
 - 場面: lis_x_apt_metro
 - 位置見本: 位置見本/lisbon-metro-entrance-bit-位置.png
 - 下絵: 下絵写真/lisbon/metro_entrance.jpg — リスボン地下鉄 空港駅の入口 / Jcornelius / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:Entrance_to_Aeroporto_metro_station,_Lisbon,_Portugal,_20-04-2022_(1).jpg
 
-### 64. リスボンの坂道のおみやげ屋(優先2)
+### 63. リスボンの坂道のおみやげ屋(優先2)
 - ファイル名: `lisbon-souvenir-bit.png`
 - 要る絵: コルクの小物、絵付けのタイル、いわしの缶
 - 場面: lis_shop1
@@ -503,14 +496,14 @@
 
 ## ロンドン(2枚)
 
-### 65. コヴェント・ガーデンのおみやげ屋(優先2)
+### 64. コヴェント・ガーデンのおみやげ屋(優先2)
 - ファイル名: `london-gift-shop-bit.png`
 - 要る絵: 小さい時計塔の模型、紅茶の缶、マグの棚
 - 場面: lon_shop1
 - 位置見本: 位置見本/london-gift-shop-bit-位置.png
 - 下絵: 下絵写真/london/souvenir.jpg — ロンドンの土産物店の中 / Tiia Monto / CC BY-SA 3.0 / https://commons.wikimedia.org/wiki/File:London_-_souvenir_shop.jpg
 
-### 66. ロンドンのホテルの部屋(夜)(優先2)
+### 65. ロンドンのホテルの部屋(夜)(優先2)
 - ファイル名: `london-hotel-night-bit.png`
 - 要る絵: 電気ポットとカップの卓、ベッド、夜の窓
 - 場面: lon_x_hotel_night_tea
@@ -519,21 +512,21 @@
 
 ## アテネ(3枚)
 
-### 67. アテネ空港 到着の出口1(優先1)
+### 66. アテネ空港 到着の出口1(優先1)
 - ファイル名: `athens-airport-exit-bit.png`
 - 要る絵: 「Exit 1」の札とガラスの扉、SIMの店と「Left Luggage」がとなり
 - 場面: ath_x_apt_exitone
 - 位置見本: 位置見本/athens-airport-exit-bit-位置.png
 - 下絵: 下絵写真/athens/airport_exit.jpg — アテネ国際空港 ターミナル前の車寄せ(到着出口のすぐ前の写真はなし、建物前の道路) / AleWi / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:Athens_International_Airport_-_20251011.jpg
 
-### 68. アテネのおみやげ屋(優先2)
+### 67. アテネのおみやげ屋(優先2)
 - ファイル名: `athens-souvenir-bit.png`
 - 要る絵: 革のサンダル、マスティハの石けん、オリーブの棚、レジの台
 - 場面: ath_shop1
 - 位置見本: 位置見本/athens-souvenir-bit-位置.png(台の天板の上の線 y=568、相手は x=960)
 - 下絵: 下絵写真/athens/souvenir.jpg — プラカの土産物店の中 / Giorgoos / Public domain / https://commons.wikimedia.org/wiki/File:Typical_shop_in_Plaka.jpg
 
-### 69. プラカの細い路地(優先2)
+### 68. プラカの細い路地(優先2)
 - ファイル名: `athens-plaka-walk-bit.png`
 - 要る絵: 白い壁と階段、花のつる、奥に古い石の壁(屋外・昼)
 - 場面: ath_x_plaka_walk
@@ -542,7 +535,7 @@
 
 ## 羽田と機内(5枚)
 
-### 70. 羽田 ドーハ行きの搭乗口(優先3)
+### 69. 羽田 ドーハ行きの搭乗口(優先3)
 - ファイル名: `haneda-boarding-doha-bit.png`
 - 要る絵: 「Doha」の搭乗口、開いた搭乗橋の入口、係員の台(左)、夜の窓
 - 場面: hnd_board_ow
@@ -550,7 +543,7 @@
 - 下絵: 下絵写真/nbo/haneda_gate.jpg — 羽田空港 第3ターミナル 147〜149番ゲート / 颐园居 / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:Gate_147-149_of_Terminal_3_at_Tokyo_International_Airport_20240604.jpg
 - 下絵: 下絵写真/nbo/boarding_door.jpg — 羽田空港 148番ゲートの搭乗口カウンター(階段の上から) / Douglas Perkins / CC BY 4.0 / https://commons.wikimedia.org/wiki/File:Haneda_Airport_departure_gate.jpg
 
-### 71. 羽田 イスタンブール行きの搭乗口(優先3)
+### 70. 羽田 イスタンブール行きの搭乗口(優先3)
 - ファイル名: `haneda-boarding-istanbul-bit.png`
 - 要る絵: 「Istanbul」の搭乗口、開いた搭乗橋の入口、係員の台(左)、夜の窓。ドーハ行きとは別のゲートに見える
 - 場面: hnd_board_star
@@ -558,21 +551,21 @@
 - 下絵: 下絵写真/nbo/haneda_gate.jpg — 羽田空港 第3ターミナル 147〜149番ゲート / 颐园居 / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:Gate_147-149_of_Terminal_3_at_Tokyo_International_Airport_20240604.jpg
 - 下絵: 下絵写真/nbo/boarding_door.jpg — 羽田空港 148番ゲートの搭乗口カウンター(階段の上から) / Douglas Perkins / CC BY 4.0 / https://commons.wikimedia.org/wiki/File:Haneda_Airport_departure_gate.jpg
 
-### 72. 羽田 出発ゲートの待合(別の向き)(優先3)
+### 71. 羽田 出発ゲートの待合(別の向き)(優先3)
 - ファイル名: `haneda-gate-lounge-bit.png`
 - 要る絵: 待合いすの列と窓。落とし物を探す人が歩ける床
 - 場面: hnd_return
 - 位置見本: 位置見本/haneda-gate-lounge-bit-位置.png
 - 下絵: 下絵写真/nbo/haneda_gate2.jpg — 羽田空港 第3ターミナル 141番ゲートの待合(大きな窓) / 颐园居 / CC BY 4.0 / https://commons.wikimedia.org/wiki/File:Gate_141_of_Terminal_3_at_Tokyo_International_Airport_20240604.jpg
 
-### 73. ナイロビ行きの機内 乗ったところ(優先3)
+### 72. ナイロビ行きの機内 乗ったところ(優先3)
 - ファイル名: `cabin-aisle-boarding-bit.png`
 - 要る絵: 通路と座席、頭の上の荷物入れが開いている。乗客・航空会社名なし
 - 場面: nbo_plane1
 - 位置見本: 位置見本/cabin-aisle-boarding-bit-位置.png
 - 下絵: 下絵写真/nbo/cabin_empty.jpg — 空のエコノミー客室(エアバスA350、3-3-3席) / M Radzi Desa / GFDL 1.2 / https://commons.wikimedia.org/wiki/File:3-3-3_seat_configuration_of_the_A350_economy-class_cabin.jpg
 
-### 74. ナイロビ行きの機内 雲の上(優先3)
+### 73. ナイロビ行きの機内 雲の上(優先3)
 - ファイル名: `cabin-above-clouds-bit.png`
 - 要る絵: 同じ機内の別の向き。窓の外に夜の雲、食事のカートが入る通路。乗客・航空会社名なし
 - 場面: nbo_plane2
@@ -581,14 +574,14 @@
 
 ## ロヴァニエミ(3枚)
 
-### 75. ロヴァニエミ空港 ATM(優先2)
+### 74. ロヴァニエミ空港 ATM(優先2)
 - ファイル名: `rovaniemi-airport-atm-bit.png`
 - 要る絵: 「ATM」の機械、到着ロビーの壁、ガラスの外は雪
 - 場面: rvn_x_apt_atm rvn_x_apt_atmagain
 - 位置見本: 位置見本/rovaniemi-airport-atm-bit-位置.png
 - 下絵: 下絵写真/rovaniemi/atm.jpg — フィンランドのOtto現金機(街は未確認) / Santeri Viinamäki / CC BY-SA 4.0 / https://commons.wikimedia.org/wiki/File:Otto_pankkiautomaatti_20180827.jpg
 
-### 76. ロヴァニエミ空港 出口の扉の前(優先3)
+### 75. ロヴァニエミ空港 出口の扉の前(優先3)
 - ファイル名: `rovaniemi-airport-door-bit.png`
 - 要る絵: ガラスの自動扉、外は雪とバス停、窓ぎわのいす
 - 場面: rvn_x_apt_warm rvn_x_apt_glove
@@ -596,7 +589,7 @@
 - 下絵: 下絵写真/rovaniemi/airport_door.jpg — ロヴァニエミ空港の入口(夏の写真、雪は airport_door2 を参考に) / JIP / CC BY-SA 3.0 / https://commons.wikimedia.org/wiki/File:Exterior_of_Rovaniemi_Airport.jpg
 - 下絵: 下絵写真/rovaniemi/airport_door2.jpg — ロヴァニエミ空港の冬(滑走路側、雪の色の参考) / flightlog / CC BY 2.0 / https://commons.wikimedia.org/wiki/File:EFRO_terminal_20120209_01.jpg
 
-### 77. ロヴァニエミ空港 出発の案内(優先3)
+### 76. ロヴァニエミ空港 出発の案内(優先3)
 - ファイル名: `rovaniemi-airport-signs-bit.png`
 - 要る絵: 「Departures」の矢印の札、荷物の人が通る広い床
 - 場面: rvn_x_apt_leave
@@ -604,6 +597,6 @@
 - 下絵: 下絵写真/rovaniemi/airport_dep.jpg — ロヴァニエミ空港の中(到着側のホール、夏。出発側の写真はなし) / JIP / CC BY-SA 3.0 / https://commons.wikimedia.org/wiki/File:Interior_of_Rovaniemi_Airport.jpg
 
 ## 要らないもの
-- チューリッヒのホテルのロビー: 今ある絵 `zur-lobby.png` が使える
+- チューリッヒとローマのホテルのロビー: 今ある絵 `zur-lobby.png`・`rome-hotel-front-bit.png` が使える
 
 写真は全部 Wikimedia Commons(2027-01-02 確認)。下絵の参考だけに使い、写真そのものはゲームに入れない。

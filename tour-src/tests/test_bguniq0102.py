@@ -12,7 +12,7 @@ def chk(n, ok, v=''):
     if not ok: bad.append(n)
 rd = lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read()
 art = rd('tour-src/art.js'); marks = re.findall(r'/\*BGUNIQ0102[AB] [^\n]*\*/\n', art); V = [v for q in SL for v in q['vids']]
-chk('1 置き場は77枚・89場面(使い回しの分76枚・88場面と、ローマのホテルのロビー1枚)。名前・キー・場面idに重なりなし', len(SL) == 77 and len(V) == 89 == len(set(V)) and len({q['bg'] for q in SL}) == len({q['key'] for q in SL}) == 77, (len(SL), len(V)))
+chk('1 置き場は76枚・88場面。名前・キー・場面idに重なりなし', len(SL) == 76 and len(V) == 88 == len(set(V)) and len({q['bg'] for q in SL}) == len({q['key'] for q in SL}) == 76, (len(SL), len(V)))
 chk('2 おちゃへの説明が全部にある(優先1〜3・場所・要る絵・下絵のキー)', set(G.DOC) == {q['key'] for q in SL} and all(len(d) == 4 and d[0] in (1, 2, 3) and all(d[1:]) for d in G.DOC.values()))
 pages = {p: rd(p) for p in ['tour/index.html'] + [os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, 'tour/*/index.html'))]}
 al = '\n'.join(pages.values())
@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as t:
     open(os.path.join(t, b['strips'][0]['img']), 'w').close(); chk('8 板の素材も置くと、重なる', 'honolulu-dep-board-strip' in G.fill(art, t))
     for q in SL: open(os.path.join(t, q['bg']), 'w').close()
     f = G.fill(art, t); p = os.path.join(t, 'x.js'); open(p, 'w', encoding='utf-8').write(f.replace('/*ARTSEL*/', '').replace('/*ARTBASE*/', ''))
-    r = subprocess.run(['node', '--check', p], capture_output=True, text=True); chk('9 77枚そろえても文法の誤りなし', r.returncode == 0, r.stderr[-200:])
+    r = subprocess.run(['node', '--check', p], capture_output=True, text=True); chk('9 76枚そろえても文法の誤りなし', r.returncode == 0, r.stderr[-200:])
     chk('10 今の絵の名前を借りるスロットの、もとの絵がある', all(re.search(r'\b%s:\{|ART\.%s=' % (q['like'], q['like']), art) for q in SL if q['late']))
 on = [q for q in SL if G.on(q)]; off = [q for q in SL if not G.on(q)]
 chk('11 絵が無い場所の名前は、ページに出てこない(読みこみ失敗を起こさない)', not [q['bg'] for q in off if q['bg'] in al], [q['bg'] for q in off if q['bg'] in al][:5])

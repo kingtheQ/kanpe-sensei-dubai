@@ -80,7 +80,6 @@ def rome(U, V):
     U('uromsouv', 'rome-souvenir-shop', 'rom_shop1', 560, {'m_shop': 't-woman-hijab-front'}, clerk=(850, 380, 560, {'m_shop': 2.5}))
     U('uromtick', 'rome-termini-tickets', 'rom_dep_ticket1', 560, {'m_tk': 'o-front-officer-blue'}, clerk=(780, 388, 568, {'m_tk': 2.5}))
     U('urompart', 'rome-termini-board', 'rom_dep_platform1', 700, {'m_board': ('o-front-officer-blue', 980, 845, 70)}, strips=[dict(img='rome-termini-board-strip.png', x=788, y=164, n=2, fw=648, fh=248, step=1)])
-    U('uromlobby', 'rome-hotel-lobby', 'rom_hotel1', 560, {'m_front': 'w-front-man-suit-1'}, clerk=(960, 392, 573, {'m_front': 2.5}))      # 使い回しではないが、客室の絵でチェックインしている
 
 
 def frankfurt(U, V):
@@ -179,7 +178,6 @@ DOC = {
     'udohhotel': (2, 'ドーハのホテルのフロント(朝)', 'フロントの台、幾何学の木の模様の白い壁、荷物の棚', 'hotel_front'),
     'uromtick': (1, 'テルミニ駅 切符の窓口', '「Biglietti / Tickets」の帯、ガラスの窓口、券売機', 'termini_ticket'),
     'urompart': (1, 'テルミニ駅 発車標とホーム', '左 Arrivi・右 Partenze の大きな板(右はクロードが重ねる。ミラノの行が光る)、ホームの電車の先', 'termini_platform termini_board'),
-    'uromlobby': (1, 'ローマのホテルのロビー(夕方)', 'フロントの台、鍵の棚、夕方の窓の向こうに屋根の波とドーム。今は客室の絵でチェックインしているので、ロビーに替える', 'hotel_lobby'),
     'uromgel': (2, 'ローマのジェラテリア', '山盛りのジェラートのケース、品書き、通りの奥に古い円形の遺跡', 'gelateria'),
     'uromtrat': (2, 'ローマのトラットリア(夜・外の席)', '赤い格子の布の卓、日よけ、あたたかい窓の灯', 'trattoria trattoria_day'),
     'uromsouv': (2, 'ローマのおみやげ屋', '小さい遺跡の置物、マグネット、マグの棚、レジ', 'souvenir'),

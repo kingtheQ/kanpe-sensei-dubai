@@ -68,7 +68,6 @@
 - termini_ticket: ローマ・テルミニ駅の券売機 / Public domain / 撮影 Wikibob / https://commons.wikimedia.org/wiki/File:Ticket_machines_at_Roma_Termini.jpg
 - termini_platform: ローマ・テルミニ駅 ホーム手前のコンコース / Public domain / 撮影 Mattes / https://commons.wikimedia.org/wiki/File:Stazione_Termini_(Rome)_-_near_tracks.jpg
 - termini_board: ローマ・テルミニ駅の発車案内板(地下通路) / CC BY-SA 3.0 / 撮影 Mattes / https://commons.wikimedia.org/wiki/File:Electronic_departure_sign_at_Stazione_Termini_(Rome).jpg
-- hotel_lobby: イタリアのホテルの受付(トリエステ、ローマではない) / CC0 / 撮影 Air fans / https://commons.wikimedia.org/wiki/File:Reception_Victoria_Hotel_Letterario_(Trieste).jpg
 
 ## frankfurt
 - bakery: フランクフルト中央駅 ホームのパン屋(ブレーツェルの店) / CC BY 4.0 / 撮影 Joachim Seyferth / https://commons.wikimedia.org/wiki/File:Backwaren-Kiosk_auf_dem_Querbahnsteig_von_Frankfurt_am_Main_Hauptbahnhof.jpg
