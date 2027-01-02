@@ -13598,14 +13598,15 @@ var VCOMP=(function(){
  /* ---------- アイコン(場面の絵の右上) ---------- */
  function icon(){var b=$m('vcIcon');if(b)return b;var st=document.querySelector('#sceneView .stage');if(!st)return null;
   b=el('button');b.id='vcIcon';b.type='button';b.hidden=true;b.setAttribute('aria-label',X.name+'を オフにする');b.appendChild(pic());b.addEventListener('click',function(ev){ev.stopPropagation();self.set(false)});st.appendChild(b);return b}
+ function tick(x){x.setAttribute('aria-checked',on()?'true':'false');x.querySelector('i').textContent=on()?'✓':''}
  function sync(){css();var b=icon();if(b){b.hidden=!on();if(!on())b.classList.remove('new')}paint();
-  [].forEach.call(document.querySelectorAll('.vctool button'),function(x){x.setAttribute('aria-checked',on()?'true':'false');x.querySelector('i').textContent=on()?'✓':''});
+  [].forEach.call(document.querySelectorAll('.vctool button'),tick);
   var g=$m('vcSet');if(g)g.setAttribute('aria-pressed',on()?'true':'false')}
  self.sync=sync;
 
  /* ---------- 道具(🎒の中)・設定 ---------- */
  self.row=function(c,before){if(!has()||!c)return;css();var d=el('div','vctool'),b=el('button'),i=el('i','');d.appendChild(el('div','h',X.head));b.type='button';b.setAttribute('role','checkbox');b.appendChild(i);b.appendChild(pic());b.appendChild(el('span','',X.name));
-  b.addEventListener('click',function(){self.set(!on())});d.appendChild(b);c.insertBefore(d,before||null);sync()};
+  b.addEventListener('click',function(){self.set(!on())});d.appendChild(b);tick(b);c.insertBefore(d,before||null);sync()};   /* 水晶のポケットは、箱を画面に入れる前に呼ぶ。だから自分の印は、じかに付ける */
  function setting(){if(!has())return;var s=[].filter.call($m('setBody').children,function(x){return /^ひょうじ/.test(x.textContent)})[0];if(!s)return;
   var r=el('div','stg'),x=el('div','tx'),b=el('button','tgl');x.appendChild(el('div','tt',X.name));x.appendChild(el('div','dd',X.setd));b.id='vcSet';b.type='button';b.setAttribute('aria-label',X.name);b.addEventListener('click',function(){self.set(!on())});r.appendChild(x);r.appendChild(b);s.appendChild(r);sync()}
 
