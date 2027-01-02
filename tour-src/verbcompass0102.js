@@ -130,7 +130,7 @@ var VCOMP=(function(){
   '#vcIcon img{display:block;width:100%;height:100%;image-rendering:pixelated}#vcIcon.new{animation:vcPop .5s ease-out 1,vcHot 1.1s ease-in-out .5s infinite}'+
   '@keyframes vcPop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}@keyframes vcHot{50%{box-shadow:0 0 0 5px rgba(255,213,74,.55),0 0 16px #ffd54a}}'+
   '.cue .w.vbc{background:linear-gradient(transparent 62%,#ffd54a 62%) no-repeat var(--p,0%) 0/var(--z,100%) 100%}'+
-  '.vcway{flex:none;font-weight:800;font-size:14px;line-height:1.3;color:#5a3d00;background:#ffe9a8;border-radius:6px;padding:3px 8px}#panel>.cue.vcw{padding-top:var(--vt,46px)}.cue .vcway{position:absolute;left:8px;right:8px;top:6px;box-sizing:border-box}.cue.vcw .lab{display:none}.vcway.free{color:#08315e;background:#bfe0ff}.vcway.pick{margin-bottom:-2px}'+
+  '.vcway{flex:none;font-weight:800;font-size:14px;line-height:1.3;color:#5a3d00;background:#ffe9a8;border-radius:6px;padding:1px 8px}#panel>.cue.vcw{padding-top:var(--vt,46px)}.cue .vcway{position:absolute;left:8px;right:8px;top:3px;box-sizing:border-box}.cue.vcw .lab{display:none}.vcway.free{color:#08315e;background:#bfe0ff}.vcway.pick{margin-bottom:-2px}'+
   '#vcToast{position:absolute;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:3;box-sizing:border-box;min-height:44px;padding:4px 10px;border:2px solid #ffd54a;border-radius:10px;background:rgba(5,7,15,.9);color:#fff;font:inherit;font-weight:800;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}#vcToast small{display:block;font-size:12px;color:#ffd54a}'+
   '.vcinv .opt button:disabled{opacity:.45}'+
   '.vcsee{background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-weight:800;font-size:20px;line-height:1.5;color:#fff}.vcsee small{display:block;font-size:12px;line-height:1.3;color:#b9c0d4;font-weight:700}'+
@@ -163,7 +163,14 @@ var VCOMP=(function(){
  /* 紙の大きさ合わせ(fitCue)の前後に足す2つ。
     1) 番の1行の下に、文字との間を1行ぶん空ける(1行の高さを測って決める)
     2) 長い語(Sightseeing. など)が、字の幅の広いスマホで紙の右から出る時だけ、その語を紙の幅まで縮める(コンパスがオフでも同じ。枝 light0102 の直しと同じ考え) */
- function room(c){var o=c.querySelector('.vcway');if(o)c.style.setProperty('--vt',o.offsetTop+o.offsetHeight+16+'px')}
+ /* 2027-01-02(キング「カンペのフォントサイズが前より小さく見えます。本編に合わせて」): 文字の大きさは、番の1行が無い時(本編)と必ず同じ。
+    先に本編の余白で大きさを決め、同じ大きさのまま入る中で、1行の下の間を 16px から広い順に選ぶ(入らない長い文だけ、間がせまくなる) */
+ function room(c,fit){var o=c.querySelector('.vcway');if(!o){c.style.removeProperty('--vt');return fit()}
+  c.classList.remove('vcw');var base=parseFloat(getComputedStyle(c).paddingTop);c.classList.add('vcw');
+  function run(v){c.style.setProperty('--vt',v+'px');var r=fit();return {r:r,k:[].map.call(c.querySelectorAll('.w'),function(w){return getComputedStyle(w).fontSize}).join()+c.classList.contains('ovf')}}
+  var want=run(base).k,low=o.offsetTop+o.offsetHeight,x;
+  for(var g=16;g>0;g-=2){if(low+g<=base)break;x=run(low+g);if(x.k===want)return x.r}
+  return run(base).r}
  function slim(c){if(!c.isConnected||c.classList.contains('blind'))return;var cs=getComputedStyle(c),m=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   [].forEach.call(c.querySelectorAll('.w'),function(w){for(var i=0;i<4;i++){var b=w.getBoundingClientRect().width,z=parseFloat(getComputedStyle(w).fontSize);if(b<=m+.5||z<=16)return;w.style.fontSize=Math.max(16,Math.floor(z*m/b*10)/10-.1)+'px'}})}
  var PB=0;
@@ -240,7 +247,7 @@ var VCOMP=(function(){
   var t0=typeText;typeText=function(x,cb){SRC=String(x==null?'':x);return t0(x,cb)};
   OB=new MutationObserver(paint);OB.observe(msgText,{childList:true});OB2=new MutationObserver(deco);OB2.observe(panel,{childList:true});
   var h0=npcHide,b0=cueBlind,a0=advance,u0=fitCue;
-  fitCue=function(c){if(c&&c.isConnected)room(c);var r=u0.apply(this,arguments);if(c&&c.isConnected)slim(c);return r};
+  fitCue=function(c){var me=this,a=arguments,fit=function(){return u0.apply(me,a)};if(!c||!c.isConnected)return fit();var r=room(c,fit);slim(c);return r};
   npcHide=function(){return G.scene&&G.scene.vct?false:h0()};
   cueBlind=function(T){return G.scene&&G.scene.vct?false:b0(T)};   /* ためす時だけは、耳だけのモードでも文字を出す(光るのを見てもらうため) */
   advance=function(){if(G.scene&&G.scene.vct&&!G.camp){after();return}return a0.apply(this,arguments)};
