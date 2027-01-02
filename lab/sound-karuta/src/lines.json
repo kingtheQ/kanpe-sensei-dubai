@@ -1,0 +1,22 @@
+[
+ {"id":"s1","town":"フランクフルト","bg":"frankfurt-street-v1","from":"fra_kleinmarkt_1","t":"Just two apples, please.","jp":"りんごを2つだけください。",
+  "S":{"uː":["two"],"æ":["apples"],"l":["please","apples"],"iː":["please"]},"D":[["Just","ʌ","æ"]]},
+ {"id":"s2","town":"ローマ","bg":"rome-bar-outdoor-bit","from":"rom_x_underground","t":"Okay. No flash, no touching.","jp":"わかりました。フラッシュなし、さわらない。",
+  "S":{"æ":["flash"],"f":["flash"],"l":["flash"]},"D":[["touching","ʌ","æ"]]},
+ {"id":"s3","town":"シンガポール","bg":"singapore-arrival-v1","from":"sin_customs1","t":"Yes. I have some gum in my bag.","jp":"",
+  "S":{"æ":["bag","have"],"m":["gum","some","my"]},"D":[["gum","ʌ","æ"],["some","ʌ","æ"]]},
+ {"id":"s4","town":"ロンドン","bg":"london-street-v1","from":"lon_fish_chips","t":"Big chips? Not thin fries?","jp":"太いチップス？細いポテトじゃないんですか。",
+  "S":{"θ":["thin"],"f":["fries"],"r":["fries"]},"D":[["chips","ɪ","iː"],["Big","ɪ","iː"]]},
+ {"id":"s5","town":"ドーハ","bg":"doha-souq-square-v1","from":"doh_sim2","t":"Done. Now open a map and try.","jp":"できました。地図を開いて、ためしてみて。",
+  "S":{"æ":["map"],"m":["map"],"r":["try"]},"D":[["Done","ʌ","æ"]]},
+ {"id":"s6","town":"シンガポール","bg":"singapore-street-v1","from":"sin_chat4","t":"I need a cold drink.","jp":"つめたい のみものが ほしい。",
+  "S":{"iː":["need"],"l":["cold"],"r":["drink"]},"D":[["drink","ɪ","iː"]]},
+ {"id":"s7","town":"ニューヨーク","bg":"newyork-street-v1","from":"nyc_x_apt_terminal","t":"Good luck. Safe flight.","jp":"がんばって。気をつけてね。",
+  "S":{"l":["luck","flight"],"f":["flight","safe"]},"D":[["luck","ʌ","æ"],["Good","ʊ","uː"]]},
+ {"id":"s8","town":"ナイロビ","bg":"nairobi-gate-v1","from":"nbo_gate2","t":"We are in group three.","jp":"グループ3です。",
+  "S":{"uː":["group"],"r":["group","three"],"θ":["three"],"iː":["three","we"]},"D":[["in","ɪ","iː"]]},
+ {"id":"s9","town":"アテネ","bg":"athens-street-v1","from":"ath_rv_shop_d","t":"I like this small spoon.","jp":"この小さいスプーンが好きです。",
+  "S":{"l":["like","small"],"m":["small"],"uː":["spoon"]},"D":[["this","ð","θ"],["this","ɪ","iː"]]},
+ {"id":"s10","town":"シドニー","bg":"sydney-hotel-v1","from":"syd_hotel_breakfast","t":"Yes, I will try a thin layer.","jp":"はい、うすくぬってためしてみます。",
+  "S":{"r":["try"],"θ":["thin"],"l":["layer","will"]},"D":[["thin","ɪ","iː"]]}
+]

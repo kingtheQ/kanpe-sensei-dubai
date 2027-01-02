@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>発音カードかるた 試作</title>
+<meta name="claude:search" content="空港を旅する英会話ゲームに向けた試作。ルルが英語を1文読み、その中にきこえた音の札を、8まいの中から早くさわって取る。取った言葉は声に出す。10文で1回。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/*CSS*/
+</style></head><body>
+<main id="app" hidden><div id="stage"><img id="bg" alt=""><img id="lulu" alt="ルル"><button id="exit" type="button" aria-label="はじめの画面へ">◀</button><div id="pt" aria-live="off"><b id="score">0</b>てん<span id="no"></span></div><span id="town"></span></div>
+<div id="msg" class="win"><span id="who" class="who">Lulu</span><p id="text"></p><p id="sub"></p></div>
+<div id="cards" class="grid"></div>
+<div id="foot"><button id="next" type="button" class="dq sel"><span class="cur">▶</span><span id="nextT"></span></button><button id="mic" type="button" aria-label="マイク"><img id="micimg" alt=""></button></div></main>
+<section id="top"><div class="hero"><img id="hbg" alt=""><img id="hlulu" alt=""><h1>発音カードかるた</h1></div>
+<p class="how">ルルが 英語を よむよ。<br>きこえた音の 札を、はやく さわって とろう。<br>とったら、その言葉を 声に出そう。</p>
+<div id="show" class="grid"></div>
+<div class="dqbox"><button type="button" class="dq sel" id="go"><span class="cur">▶</span><span>こえで あそぶ</span></button><button type="button" class="dq" id="gotap"><span class="cur">▶</span><span>さわって あそぶ</span></button></div>
+<p id="micmsg" role="status" hidden></p>
+<p class="note">声は Chromeの聞き取り(Google)で 文字にします。このページは 録音も 保存も しません。読む声は 仮の合成音声、札の絵は 仮です。</p></section>
+<section id="end" hidden><p class="big"><b id="eS"></b>てん</p><p id="eT"></p><div class="dqbox"><button type="button" class="dq sel" id="again"><span class="cur">▶</span><span>もう いっかい</span></button><button type="button" class="dq" id="home"><span class="cur">▶</span><span>はじめの がめん</span></button></div></section>
+<script>
+const IMG=__IMG__,VOICE=__VOICE__,LINES=__LINES__,TIMES=__TIMES__,HEAR=__HEAR__;
+</script>
+<script>
+__RULES__
+</script>
+<script>
+__PLAY__
+</script></body></html>
