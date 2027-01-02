@@ -1,0 +1,26 @@
+name: sagevoice-quick
+on:
+  push:
+    branches: ['sagevoice1227-quick']
+permissions:
+  contents: read
+concurrency:
+  group: sagevoice-quick
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [flow, size, nomic, sync]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m pip install --quiet --break-system-packages playwright
+          python3 -m playwright install --with-deps --only-shell chromium >/dev/null
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk >/dev/null
+      - run: PART=${{ matrix.part }} python3 lab/sage-voice/tools/test_page.py
