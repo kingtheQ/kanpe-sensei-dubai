@@ -24,7 +24,7 @@ def rec(code, nl, tz, seen, n=0, hours=1, td=6, pos=None):
     now = int(time.time() * 1000); ymd = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=tz)).strftime('%Y-%m-%d')
     t = dict(v=1, trip=1, rev=187, tk='star', day=td + 1, td=td, ph='day', bun=1, r210=1, mp1221=1, d1221=1, days=[], cur=dict(led=[], pick=[]), dd=ymd,
              legs=[dict(i=i, fr=a, to=b, d=None, f=1 if i < nl else 0, l=1 if i < nl else 0) for i, (a, b) in enumerate(L)], c=dict(code=code, t0=now - int(hours * 36e5), n=n, ld=ymd, lp=now))
-    o = {'kd_prefs_v1': '{"silent":1}', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in ['ticket_star'] + seen), ticket='star')), 'kanpe-trip-v1': json.dumps(t)}
+    o = {'kd_prefs_v1': '{"silent":1}', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in ['ticket_star'] + seen), ticket='star', keep=dict(it_vcomp=1, vc_off=1))), 'kanpe-trip-v1': json.dumps(t)}  # 2027-01-02: keep = 動詞のコンパスをもう持っている人(オフ)。はじめての人には、地図でルルが英会話カフェへ誘う1枚が先に出る(その流れは test_verbcompass0102_ui.py が見る)
     if pos: o['kanpe-pos210-v1'] = json.dumps(pos)
     return "try{var L=%s;if(!sessionStorage.getItem('__seeded')){for(var k in L)localStorage.setItem(k,L[k]);sessionStorage.setItem('__seeded','1')}}catch(e){}" % json.dumps(o)
 def opened(br, page, ls, w=390, h=844):

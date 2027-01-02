@@ -13704,7 +13704,7 @@ var VCOMP=(function(){
  var IV=0,SKIP=0;
  function place(){try{var c=CAF242._D().c,k=Object.keys(c).filter(function(x){return x!=='hnd'})[0];return k==='nbo'?PBY.eikai:PBY[k+'school']}catch(e){return null}}
  function settled(){if(OM198.checkedIn())return true;return Object.keys(PBY).some(function(id){var g=TRIP.PLACEGRP[id];return !!g&&!/^hnd|_(arr|dep)$/.test(g)&&(PBY[id].v||[]).some(function(v){return (save.seen[v]||0)>0})})}
- function clearMap(){var e=document.elementFromPoint(innerWidth/2,innerHeight*.55);return !!(e&&e.closest('#mapView'))}   /* 手紙・夜の1枚・ポケットなどが上に出ている間は待つ */
+ function clearMap(){var e=document.elementFromPoint(innerWidth/2,innerHeight*.55);return !!(e&&e.closest('#map'))}   /* 手紙・夜の1枚・ポケットなどが上に出ている間は待つ */
  self.want=function(){try{return !window.__CHK&&!has()&&!SKIP&&G.view==='map'&&TRIP.inTrip()&&!/^(hdep|hret|sch|dep|sage)$/.test(MODE)&&!!place()&&!TRIP.lockedPlace(place().id)&&!OM198.walking()&&settled()&&!document.hidden&&$m('setView').hidden&&clearMap()}catch(e){return false}};
  function invTick(){if(G.view==='scene'&&G.scene&&!CAFE.test(G.scene.vid||''))SKIP=0;if(!self.want()){IV=0;return}if(++IV<2)return;IV=0;self.invite()}
  self.invite=function(){var pl=place();if(!pl||$m('wait242'))return;SKIP=1;css();try{CAF242.css()}catch(e){}

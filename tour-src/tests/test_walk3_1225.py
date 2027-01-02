@@ -28,7 +28,7 @@ def page(ctx, base, code, seen=None):
     q = ctx.new_page(); q.on('pageerror', lambda e: ERR.append(code + ' ' + str(e)[:160]))
     if code == 'NBO' and seen is None: seen = {v: 1 for v in ('nbo_immig1', 'nbo_immig2', 'nbo_bag1', 'nbo_bag2', 'nbo_sim1', 'nbo_sim2', 'nbo_taxi1', 'nbo_taxi2')}
     q.add_init_script("if(!sessionStorage.getItem('a1225')){sessionStorage.setItem('a1225','1');localStorage.clear();localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-tour-save-v1',%s);localStorage.setItem('kd_prefs_v1','{\"silent\":1}')}"
-                      % (json.dumps(json.dumps(sd)), json.dumps(json.dumps({'seen': seen or {}, 'ticket': 'star'}))))
+                      % (json.dumps(json.dumps(sd)), json.dumps(json.dumps({'seen': seen or {}, 'ticket': 'star', 'keep': {'it_vcomp': 1, 'vc_off': 1}}))))  # 2027-01-02: keep = 動詞のコンパスをもう持っている人(オフ)。はじめての人には、地図でルルが英会話カフェへ誘う1枚が先に出る(その流れは test_verbcompass0102_ui.py が見る)
     q.goto(base + PG[code]); q.wait_for_timeout(1500); return q
 def dep(q):
     q.evaluate("()=>{var s=OM198.st.spots.filter(function(x){return x.m==='dep'})[0];OM198.tap(s.id)}"); q.wait_for_timeout(600)
