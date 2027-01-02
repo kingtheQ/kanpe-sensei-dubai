@@ -75,8 +75,8 @@ LAY = {
                   dict(k='alt', i=['zurich-hb-board-board-rows.png', 'zurich-hb-board-board-rows-alt.png'], x=[214, 214], y=166, s=1)],
     'usincable': [run('singapore-cable-car-gondola.png', 114, -410, 1540, 4.75, w=.4, every=1.5, e='l', idle=0)],
     # ジュエルの滝
-    'usinvort': [nm('singapore-jewel-day', 290, 200, 290, 450)] + fall('singapore-jewel-day', 300, 205, t0=30, t1=330),
-    'usinjchk': [nm('singapore-jewel-checkin', 520, 300, 130, 285)] + fall('singapore-jewel-checkin', 528, 308, t0=10, t1=220),
+    'usinvort': [nm('singapore-jewel-day', 290, 200, 290, 450)] + fall('singapore-jewel-day', 300, 205, t0=30, t1=392, s0=72, s1=388),
+    'usinjchk': [nm('singapore-jewel-checkin', 520, 300, 130, 285)] + fall('singapore-jewel-checkin', 528, 308, t0=10, t1=222, s0=24, s1=216),
 }
 
 

@@ -1974,11 +1974,13 @@ function layRun0102(q,i,M,idle){var im=artImg(q.i),R=M.r[i]||(M.r[i]={u:-(q.w||0
  var p=Math.min(1,R.u/q.s),k=q.e==='o'?1-(1-p)*(1-p):p,x=Math.round((q.a+(q.b-q.a)*k)/2)*2,y=q.y+(q.bob&&Math.floor(M.q/q.bob[1])%2?q.bob[0]:0);
  if(q.c)layClip0102([q.c]);if(q.z)ca.drawImage(im,x,y,Math.round(im.naturalWidth*q.z),Math.round(im.naturalHeight*q.z));else ca.drawImage(im,x,y);if(q.c)ca.restore()}
 function layBox0102(R){var a=R[0][0],b=R[0][1],c=a+R[0][2],d=b+R[0][3];R.forEach(function(r){a=Math.min(a,r[0]);b=Math.min(b,r[1]);c=Math.max(c,r[0]+r[2]);d=Math.max(d,r[1]+r[3])});return [a,b,c-a,d-b]}
+/* 絵の sy から高さ h の帯を、下へ o ずらして y0 から高さ H まで敷きつめる。1枚おきに上下を返すので、流れても継ぎ目の線が出ない */
+function layTile0102(g,im,sy,h,y0,H,o,W){g.save();g.beginPath();g.rect(0,y0,W,H);g.clip();for(var k=-2,y;(y=o+k*h)<H;k++){if(y<=-h)continue;if(k%2){g.save();g.translate(0,y0+y+h);g.scale(1,-1);g.drawImage(im,0,sy,W,h,0,0,W,h);g.restore()}else g.drawImage(im,0,sy,W,h,0,y0+y,W,h)}g.restore()}
 function layFall0102(q,M,nt){var w=artImg(q.i),d=artImg(q.d),W=w.naturalWidth,H=w.naturalHeight,cv0=ARTSNOW['fall:'+q.i],st=Math.floor(M.q*12);
  if(!cv0){cv0=document.createElement('canvas');cv0.width=W;cv0.height=H;ARTSNOW['fall:'+q.i]=cv0;cv0.st=null}
- if(cv0.st!==st+(nt?'n':'d')){cv0.st=st+(nt?'n':'d');var g=cv0.getContext('2d'),s=Math.round(q.v*st/12/2)*2,h=q.t1-q.t0,o=s%h;g.imageSmoothingEnabled=false;g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(w,0,0);
-  g.globalCompositeOperation='source-atop';g.globalAlpha=.6;if(h-o>0)g.drawImage(w,0,q.t0,W,h-o,0,q.t0+o,W,h-o);if(o)g.drawImage(w,0,q.t1-o,W,o,0,q.t0,W,o);   /* 水のすじを下へ流す(足もとの泡の所は動かさない) */
-  g.globalAlpha=.55;var DH=d.naturalHeight,o2=(s*1.5)%DH;g.drawImage(d,0,0,W,DH,0,o2,W,DH);g.drawImage(d,0,0,W,DH,0,o2-DH,W,DH);
+ if(cv0.st!==st+(nt?'n':'d')){cv0.st=st+(nt?'n':'d');var g=cv0.getContext('2d'),s=Math.round(q.v*st/12/2)*2,h=q.s1-q.s0;g.imageSmoothingEnabled=false;g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(w,0,0);
+  g.globalCompositeOperation='source-atop';g.globalAlpha=.6;layTile0102(g,w,q.s0,h,q.t0,q.t1-q.t0,s%(h*2),W);   /* 水のすじを下へ流す(足もとの泡の所は動かさない) */
+  g.globalAlpha=.55;var DH=d.naturalHeight;layTile0102(g,d,0,DH,0,H,(s*1.5)%(DH*2),W);
   var C=nt?q.night:q.day,u=(M.q/q.per)%1*C.length,i=Math.floor(u)%C.length,f=u-Math.floor(u),a=C[i],b=C[(i+1)%C.length];
   g.globalAlpha=nt?.55:.45;g.fillStyle='rgb('+[0,1,2].map(function(z){return Math.round(a[z]+(b[z]-a[z])*f)}).join(',')+')';g.fillRect(0,0,W,H);g.globalAlpha=1}
  ca.drawImage(cv0,q.x,q.y)}
