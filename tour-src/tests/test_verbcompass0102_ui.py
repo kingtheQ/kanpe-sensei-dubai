@@ -156,7 +156,7 @@ with sync_playwright() as pw:
         p.g.click('.vcinv .opt button:nth-child(%d)' % (2 if w == 390 else 3)); x = p.st(); p.shot('18-yay' + city); chk(nm + ': 押すと、ルルがよろこぶ', x['inv'] == 'やったー！ 行こう、行こう！', x)
         x = p.until(lambda s: s['sch'], 30000); chk(nm + ': 2人で歩いて、先生を選ぶ画面へ着く', len(x['sch']) >= 3 and not x['inv'], x); p.shot('19-teachers' + city)
         p.g.evaluate("()=>{var a=[].slice.call(document.querySelectorAll('#sch208 .opt button'));(a.filter(function(b){return /Cafe teacher/.test(b.textContent)})[0]||a[0]).click()}")
-        x = p.talk(lambda s: 'I have a gift for you' in s['text'] or s['menu']); chk(nm + ': あいさつのあと、先生が「Wait! I have a gift for you.」', 'I have a gift' in x['text'] and not x['menu'] and re.search(r'^nbo_eikaiwa1$|^lon_sch_', x['g']['vid'] or ''), x); p.shot('20-gift' + city)
+        p.talk(lambda s: s['g']['ph'] == 'inter' and 'Wait!'.startswith(s['text'][:5]) and s['text'] or s['menu'] or s['iget']); p.go(1300); x = p.st(); chk(nm + ': あいさつのあと、先生が「Wait! I have a gift for you.」', 'I have a gift' in x['text'] and not x['menu'] and re.search(r'^nbo_eikaiwa1$|^lon_sch_', x['g']['vid'] or ''), x); p.shot('20-gift' + city)
         x = p.until(lambda s: s['iget'] == 'pop', 20000, 50); chk(nm + ': 動詞のコンパスをもらう画面になる', x['iget'] == 'pop', x)
         p.until(lambda s: s['rows']); p.g.click('[data-vc=use]'); x = p.until(lambda s: s['ok']); p.g.click('#vcOk'); x = p.until(lambda s: s['menu'], 20000); p.shot('21-menu' + city)
         chk(nm + ': ためし終わると、いつもの先生のメニューへ。コンパスはオンのまま', len(x['menu']) >= 2 and x['icon'] and x['tried'] and not x['errs'], x)
