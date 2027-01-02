@@ -19,7 +19,7 @@ NYC = [
  ('nvbagel', 'nyc-bagel.png', 'nyc_bagel', 420, 560, 945, 1.0, {'n_bagel': ('c', 1130, 790)}, 'ベーグル店のカウンター(高さ約155px)に対して 0.53倍(床は下の約60pxだけ)'),
  ('nvbell', 'nyc-hotel-front.png', 'nyc_hotel_edison', 520, 660, 925, 1.1, {'n_bell': ('p', 1100, 865)}, 'フロントのカウンター(高さ約220px)に対して 0.68倍。ベルスタッフはカウンターの前の床に立つ'),
  ('nvbrk', 'nyc-hotel-breakfast.png', 'nyc_hotel_breakfast', 600, 740, 930, 1.0, {'n_brk': ('p', 1150, 870)}, '朝食の丸テーブル(高さ約130px)に対して 0.44倍(範囲 0.30〜0.55)'),
- ('nvout', 'nyc-hotel-lobby.png', 'nyc_hotel_checkout', 520, 660, 925, 1.1, {'n_front': ('c', 1040, 560, 'n147h56-front', 56), 'n_out': ('c', 1040, 560)}, 'ロビーのフロント(高さ約200px)に対して 0.62倍。f の上限 1.1(係員の頭118px)'),
+ ('nvout', 'nyc-hotel-lobby.png', 'nyc_hotel_checkout', 520, 660, 925, 1.1, {'n_front': ('c', 1040, 560, 'n147h56-front', 2.5), 'n_out': ('c', 1040, 560)}, 'ロビーのフロント(高さ約200px)に対して 0.62倍。f の上限 1.1(係員の頭118px)'),
  ('nvusher', 'nyc-theatre.png', 'nyc_x_aladdin_lottery', 560, 700, 935, 0.85, {'n_usher': ('p', 1230, 875)}, '劇場の入口の扉(高さ約310px)に対して 1.24倍(範囲 1.2〜1.9。倍率の下限 0.75 まで)'),
  ('nvbox', 'nyc-boxoffice.png', 'nyc_x_aladdin_win', 420, 560, 950, 1.0, {'n_box': ('c', 1050, 810)}, 'チケット窓口の台(高さ約130px)に対して 0.44倍(床は下の約50pxだけ)'),
  ('nvgospel', 'nyc-gospel.png', 'nyc_x_gospel', 440, 580, 945, 1.0, {'n_church': ('p', 1080, 885)}, '長椅子(高さ約130px)に対して 0.44倍・説教台(約170px)に対して 0.58倍(床は下の約60pxだけ)'),
@@ -45,7 +45,7 @@ CITY_OF = {e[0]: 'nyc' for e in E}
 HEAD_PX = {}
 for e in E:
     for k, v in e[7].items():
-        if len(v) > 3: continue   # 前からある絵の人(絵の名前, 頭px)。チェックインのフロント係
+        if len(v) > 3: continue   # 前からある絵の人(絵の名前, 倍率)。チェックインのフロント係。頭56px×2.5=キングの頭と同じ(ローマのフロントと同じ倍率)
         HEAD_PX[k] = 118 if v[0] == 'c' else int(round(140.5 * e[6] * 1.098))
 HEAD_PX[PIZZA['spk']] = PIZZA['phead']
 # 新しい場面に移った話者(古い ART の npcS から外す)
@@ -76,7 +76,7 @@ def line(e):
         n = v[3] if len(v) > 3 else sname(k)
         if v[0] == 'p': npcS.append("%s:{n:'%s',x:%d,by:%d,sw:%d}" % (k, n, v[1], v[2], shadow_w(k)))
         else:
-            npcS.append("%s:'%s'" % (k, n)); zs[k] = round(min(118.0, 1.08 * 140.5 * f) / (v[4] if len(v) > 3 else HEAD_PX[k]) / f, 3)   # 頭は118px(小さい背景ではキングの頭の1.08倍まで)
+            npcS.append("%s:'%s'" % (k, n)); zs[k] = v[4] if len(v) > 3 else round(min(118.0, 1.08 * 140.5 * f) / HEAD_PX[k] / f, 3)   # 頭は118px(小さい背景ではキングの頭の1.08倍まで)
             if clerk is None: clerk = (v[1], v[2])
     s = "ART.%s={bg:'%s',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:%d,by:%d},king:{n:'hall-king-back',x:%d,by:%d}," % (i, bg, lx, by, kx, by)
     if clerk:
