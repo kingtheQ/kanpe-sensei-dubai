@@ -21,7 +21,7 @@ LON = [
  ('lncheese', 'lon-borough-cheese.png', 'lon_borough_cheese', 560, 700, 940, 1.1, {'l_cheese': ('c', 1000, 600)}, 'チーズ屋の売り台(高さ約250px)に対して 0.78倍(範囲 0.45〜0.80。f の上限 1.1)'),
  ('lnlead', 'lon-leadenhall.png', 'lon_leadenhall', 330, 470, 905, 1.2, {'l_lead': ('p', 1000, 845)}, '屋根つき市場の中央アーチ(高さ約620px)に対して 1.76倍(範囲 1.2〜1.9)'),
  ('lnbf', 'lon-hotel-breakfast.png', 'lon_hotel_breakfast', 690, 830, 905, 1.25, {'l_bfast': ('p', 1130, 845)}, '朝食の丸テーブル(高さ約180px)に対して 0.49倍(範囲 0.30〜0.55)'),
- ('lnlob', 'lon-hotel-lobby.png', 'lon_hotel_checkout', 520, 660, 925, 1.1, {'l_out': ('c', 1040, 555)}, 'フロントのカウンター(高さ約220px)に対して 0.68倍。f の上限 1.1(係員の頭118px)'),
+ ('lnlob', 'lon-hotel-lobby.png', 'lon_hotel_checkout', 520, 660, 925, 1.1, {'l_front': ('c', 1040, 555), 'l_out': ('c', 1040, 555)}, 'フロントのカウンター(高さ約220px)に対して 0.68倍。f の上限 1.1(係員の頭118px)'),
  ('lnmuse', 'lon-museum-entrance.png', 'lon_x_museum_ticket', 560, 700, 930, 1.3, {'l_mdesk': ('p', 1160, 870)}, '博物館の柱(高さ約540px)に対して 1.42倍(範囲 1.2〜1.9。倍率の上限 1.3 まで)'),
  ('lngall', 'lon-museum-gallery.png', 'lon_x_museum_lost', 760, 900, 935, 1.3, {'l_mlost': ('p', 1200, 875)}, '展示ケース(高さ約360px)と台座つきの像(約450px)に対して小さい(ケース÷キング=0.95。倍率の上限 1.3 まで。巨大な展示物のため)'),
  ('lnben', 'lon-big-ben.png', 'lon_x_big_ben', 560, 700, 930, 0.8, {'l_bigben': ('p', 1100, 870)}, '川ぞいの街灯(高さ約260px)に対して 1.1倍(f=0.8。街灯は人の約1.1〜1.5倍)'),
@@ -68,7 +68,7 @@ for k, v in REPL.items(): HEAD_PX[k] = v[1]
 MOVED = {'lontube': ['l_platform'], 'loncafe': ['l_chippy', 'l_pub', 'l_kebab', 'l_mdesk', 'l_mlost', 'l_tea', 'l_bus'], 'lonshop': ['l_cheese', 'l_lead', 'l_yeoman', 'l_tbridge', 'l_bigben', 'l_park', 'l_cab'],
          'lonhotel': ['l_bfast', 'l_out'], 'lismetro': ['l_card'], 'liscafe': ['l_nata', 'l_sardine', 'l_market', 'l_tram', 'l_rider', 'l_belem'],
          'lisshop': ['l_tins', 'l_luzia', 'l_castle', 'l_fmuseum', 'l_fado', 'l_tower', 'l_bridge', 'l_ferry', 'l_hill'], 'lishotel': ['l_brk', 'l_cko'], 'lisbag': ['l_askme'], 'lisck': ['l_taxfree']}
-SPEAKERS = sorted(list(KEYS_E) + list(REPL))
+SPEAKERS = sorted(set(KEYS_E) | set(REPL))   # l_front は部屋(lonhotel)とロビー(lnlob)の両方にある
 
 
 def sname(k): return 'n1218h%d-%s' % (HEAD_PX[k], k)

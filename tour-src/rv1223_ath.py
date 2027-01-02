@@ -73,7 +73,7 @@ REVISITS = [
 
  # ---------- ホテル ----------
  dict(k='hotel_map', place='ahotel', base='ath_hotel1', title='フロントの人が「約束した景色」の感想を聞いてきた',
-      intro='またホテルのフロントに来た。窓の向こうに、丘の上の神殿が見える。フロントの人が、カウンターから身を乗り出した。',
+      intro='またホテルのロビーのフロントに来た。壁の絵に、丘の上の神殿がある。フロントの人が、カウンターから身を乗り出した。',
       turns=[("My friends! The view from your room, I promised you. Do you love it?", "おふたり！お部屋からの景色、約束しましたよね。気に入りましたか。",
               "Yes! We love it. You were right.", "はい！大好きです。おっしゃるとおりでした。"),
              ("I knew you'd love it! Now, what can I do for you today?", "気に入ると思っていました！さて、今日は何をしましょうか。",

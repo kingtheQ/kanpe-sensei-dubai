@@ -203,7 +203,7 @@ def add(D):
 
     D.append(dict(
         id='lon_hotel1', who='ホテルのフロント', bg='uhotel', sp='l_front',
-        intro='ホテルの部屋。大きな窓の向こうに、テムズ川とビッグ・ベンが見える。フロントの女性は、ていねいな言葉で、てきぱきと手続きを進める。',
+        intro='ホテルのロビー。フロントの女性は、ていねいな言葉で、てきぱきと手続きを進める。',
         pairs=[
             T("Good evening. Passports, please. And have you got a reservation?",
               "こんばんは。パスポートをお願いいたします。ご予約はいただいていますか。",

@@ -15,7 +15,7 @@ SPR = {'z_front': ('n145h56-z_front', 70), 'z_watch': ('n1217h107-z_watch', 0), 
        'f_square': ('n1217h123-f_square', 104), 'f_stand': ('n1217h118-f_stand', 0), 'f_machine': ('n1217h116-f_machine', 87), 'f_tram': ('n145h56-f_tram', 79), 'f_lost': ('n1217h185-f_lost', 168),
        'f_fruit': ('n1217h118-f_fruit', 0), 'f_wurst': ('n1217h118-f_wurst', 0), 'f_cheese': ('n1217h118-f_cheese', 0), 'f_bridge': ('n1217h185-f_bridge', 133),
        'f_goethe': ('n1217h154-f_goethe', 98), 'f_museum': ('n1217h118-f_museum', 0), 'f_tower': ('n1217h118-f_tower', 0), 'f_deck': ('n1217h131-f_deck', 90),
-       'f_night': ('n1217h185-f_night', 106), 'f_bfast': ('n1217h193-f_bfast', 97), 'f_checkout': ('n1217h118-f_checkout', 0)}
+       'f_night': ('n1217h185-f_night', 106), 'f_bfast': ('n1217h193-f_bfast', 97), 'f_checkout': ('n1217h118-f_checkout', 0), 'f_front': ('n145h56-f_front', 70)}
 HEAD = lambda n: int(re.match(r'n1217h(\d+)-', n).group(1)) if n.startswith('n1217h') else 56 if n.startswith('n145h56-') else 112 if n.startswith('o-front-woman') else {'o-front-officer-blue': 54, 'o-front-officer-green-1': 58}.get(n, 56)   # art.js の ARTNHEAD と同じ
 CL = 190   # カウンターの向こうの係員: 見える高さ(f を掛ける前。頭118px＋胸まで)
 # id: (背景, ルルx, キングx, 足もと by, 倍率f(ARTBG253と同じ値), {話者: 立つ人 (x, by) / カウンター ('c', x, clip)})
@@ -45,7 +45,7 @@ E = [
  ('fradeck', 'fra-observation-deck.png', 560, 700, 905, 0.85, {'f_deck': ('p', 900, 845)}),
  ('franite', 'fra-night-window.png', 700, 840, 905, 1.2, {'f_night': ('p', 1040, 845)}),
  ('frabf', 'fra-breakfast.png', 1000, 1140, 905, 1.25, {'f_bfast': ('p', 620, 845)}),
- ('fralob', 'fra-lobby.png', 400, 540, 905, 1.0, {'f_checkout': ('c', 760, 562)}),
+ ('fralob', 'fra-lobby.png', 400, 540, 905, 1.0, {'f_front': ('c', 760, 562), 'f_checkout': ('c', 760, 562)}),
 ]
 def line(i, bg, lx, kx, by, f, sp):
     npcS = []; clerk = None; zs = {}

@@ -18,7 +18,7 @@ OUT = '/tmp/weather122'; os.makedirs(OUT, exist_ok=True)
 HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
-    route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,ART:ART,artIdFor:artIdFor,save:save,WX:WX,TRIP:TRIP};" + HOOK, 1))
+    route.fulfill(response=r, body=b.replace(HOOK, "var _rm=/[?&]room=(\\w+)/.exec(location.search);if(_rm)artIdFor=function(){return _rm[1]};window.__T={G:G,PBY:PBY,startVid:startVid,ART:ART,artIdFor:artIdFor,save:save,WX:WX,TRIP:TRIP};" + HOOK, 1))
 def api_ok(codes):
     """Open-Meteo の返事の形: 複数地点=配列・1地点=オブジェクト。current に temperature_2m / relative_humidity_2m / weather_code"""
     def h(route):
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     def scene_page(path, rec, tz_city, vid, age=0, extra=None):
         pg = ctx.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)[:160]))
         pg.route(re.compile(r'/tour/%s(index\.html)?(\?.*)?$' % path.replace('/', r'\/')), hooked)
-        pg.goto(base + '/tour/%sindex.html?check=1' % path); pg.wait_for_timeout(1200)
+        pg.goto(base + '/tour/%sindex.html?check=1%s' % (path, '&room=' + extra if extra else '')); pg.wait_for_timeout(1200)   # extra: この部屋の絵を直接出す
         pg.evaluate(seed({tz_city: rec}, age)); pg.evaluate("()=>window.__T.WX.drop()")
         pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", vid)
         pg.wait_for_timeout(900)
@@ -110,17 +110,17 @@ with sync_playwright() as pw:
     # C4: 雪
     reseed(pg, {'london': ['-1', 90, 'snow']}); pg.evaluate("()=>{var T=window.__T;T.WX.scene(T.G.scene)}"); pg.wait_for_timeout(500); s = state(pg); pg.screenshot(path=OUT + '/london-street-snow.png')
     chk('C: 雪は 明るい色づけ(normal)+雪の粒', s['show'] and len(s['tints']) == 1 and s['tints'][0]['blend'] == 'normal' and s['px'] > 20, s)
-    # C5: ロンドンのホテル(室内・窓)
+    # C5: ロンドンのホテル(室内・窓)。2027-01-02: チェックインはロビー(窓なし)になったので、同じ部屋の絵の「部屋で紅茶」で見る
     reseed(pg, {'london': ['7', 85, 'rain', 1]})
-    pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", 'lon_hotel1'); pg.wait_for_timeout(900)
+    pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", 'lon_x_hotel_night_tea'); pg.wait_for_timeout(900)
     s = state(pg); pg.screenshot(path=OUT + '/london-hotel-window-rain.png')
     chk('C: 室内(ホテルの部屋)+雨: 窓の部分だけ(1つの窓の枠・全面ではない)・雨の粒', s['show'] and len(s['tints']) == 1 and s['tints'][0]['w'] != '100%' and abs(float(s['tints'][0]['l'].rstrip('%')) - 180 / 1536 * 100) < .1 and s['px'] > 10, s)
     # C6: 窓のない室内(到着)
     pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", 'lon_arr1'); pg.wait_for_timeout(900)
     s = state(pg)
     chk('C: 窓のない室内(到着)は 何も出ない', not s['show'], s)
-    # C7: 窓が複数(フランクフルトのホテル)
-    pf = scene_page('frankfurt/', ['2', 90, 'rain', 1.6], 'frankfurt', 'fra_hotel1'); s = state(pf); pf.screenshot(path=OUT + '/frankfurt-hotel-rain.png')
+    # C7: 窓が複数(フランクフルトのホテルの部屋)。2027-01-02: チェックインはロビーになり、この部屋の絵を出す場面は無いので、絵(frafhotel)を直接出して見る
+    pf = scene_page('frankfurt/', ['2', 90, 'rain', 1.6], 'frankfurt', 'fra_hotel1', extra='frafhotel'); s = state(pf); pf.screenshot(path=OUT + '/frankfurt-hotel-rain.png')
     chk('C: 窓が3つの部屋は 3つの窓に色づけ', s['show'] and len(s['tints']) == 3 and s['px'] > 10, s)
     # C8: ロヴァニエミの村・雪
     pr = scene_page('rovaniemi/', ['-8', 90, 'snow', 1.6], 'rovaniemi', 'rvn_village1'); s = state(pr); pr.screenshot(path=OUT + '/rovaniemi-village-snow.png')

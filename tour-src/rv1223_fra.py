@@ -4,7 +4,7 @@
 REVISITS = [
  # ---- ホテル(fhotel) ----
  dict(k='hotel_front_b', place='fhotel', base='fra_hotel1', title='フロントの人に、散歩の道順を順番に教わった',
-      intro='またホテルのフロントに来た。窓の向こうに、マイン川と大聖堂が見える。',
+      intro='またホテルのロビーのフロントに来た。',
       turns=[("Back again. And you have a question. I can see it already.", "またお越しですね。それに、ご質問がおありですね。もう顔に書いてあります。",
               "Yes. Can you suggest a short walk?", "はい。短い散歩の道を教えてもらえますか。"),
              ("Every guest asks. First, the river. Second, the old town. Third, back here to rest.", "みなさん聞かれます。まず川。次に旧市街。三つ目に、ここへ戻って休憩です。",

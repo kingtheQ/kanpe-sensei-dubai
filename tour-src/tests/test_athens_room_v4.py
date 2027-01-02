@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """アテネのホテルの部屋 v4(2026-12-16。おちゃが実写真から描き直した完成素材)の常設テスト。使い方: python3 -I tour-src/tests/test_athens_room_v4.py
 (1) 素材: athens-hotel-v4.png(1536×960・無加工=sha256 固定)と athens-hotel-cloud.png(144×80・透過)が入っている
-(2) アテネの部屋を使う場面は ath_hotel1(チェックイン)だけ=ART.athhotel=v4(2026-12-17: ath_hotel2 朝食・ath_hotel3 チェックアウト・ath_x_hotel_roof 屋上は、おちゃの別の完成背景に差し替え)。
+(2) アテネの部屋の絵は ath_hotel1(チェックイン)のためのものだった。2027-01-02 キング「同じように直す」でチェックインはロビー(athlobby)になり、いま部屋を出す場面は無い。部屋の ART はそのまま残し、(3)〜(5) は部屋の絵を直接出して見る。ART.athhotel は ath_hotel1 用の部屋=ART.athhotel=v4(2026-12-17: ath_hotel2 朝食・ath_hotel3 チェックアウト・ath_x_hotel_roof 屋上は、おちゃの別の完成背景に差し替え)。
     ソース(art.js・weather.js)にも全都市の生成ページにも、アテネの部屋の v1・v2 を指す箇所(背景・窓の連動)が残っていない。別の部屋絵・部屋の背景名(ahotel の BGS だけはコード描画の予備)を持たない
 (3) 足元: 3人(ルル・キング・係員4種)は足裏 y=850〜880(床の帯の上端 y≈840)。人物の大きさは他の都市と同じ決め方のまま(by だけ変えた)=キングの頭が他の都市の部屋と同じ倍率
 (4) 画面(ヘッドレス): 背景は v4 そのもの(人と窓の外以外は画素が同じ)。窓の外の雲は窓のガラス(x440〜712・y262〜562)の中だけを動き、窓の外は動かない・時間で位置が変わる。
@@ -45,8 +45,8 @@ for p in pages:
     if 'athens-hotel-v4.png' not in t and "ART.athhotel" in t: left.append(p + '(v4 なし)')
 chk('全ページ(%d)に、アテネの部屋の v1・v2 を指す背景・窓の連動が残っていない(アルバム用の旧い記録の名前の文字だけは別)' % len(pages), not left, left)
 ath = open(os.path.join(ROOT, 'tour/athens/index.html'), encoding='utf-8').read()
-m = re.search(r"if\(v==='ath_hotel1'\)return'athhotel'", ath)   # 2026-12-17: 朝食・チェックアウト・屋上は、おちゃの別の完成背景(athbfast・athlobby・athroof。test_ath_rome_bg1217.py)に差し替わった
-chk('アテネの部屋 v4 の場面は ath_hotel1(チェックイン)。artIdFor で athhotel に結ばれる(朝食・チェックアウト・屋上は 2026-12-17 に別の完成背景へ)', m is not None)
+m = re.search(r"if\(v==='ath_hotel1'\)return'athlobby'", ath) and not re.search(r"return'athhotel'", ath)   # 2026-12-17: 朝食・チェックアウト・屋上は、おちゃの別の完成背景(athbfast・athlobby・athroof。test_ath_rome_bg1217.py)に差し替わった
+chk('チェックイン(ath_hotel1)はロビー(athlobby)。客室の絵(athhotel)でチェックインする形が残っていない(2027-01-02 キング)', bool(m))
 # アテネの全場面のうち、部屋の絵を使うのは athhotel だけ(ほかの art は街・到着・出発)
 others = [k for k in re.findall(r"ART\.(\w+)=\{bg:'(athens-[a-z]+-v\d+\.png)'", ath) if 'hotel' in k[1]]
 chk('アテネの ART で hotel の絵を持つのは athhotel(v4)だけ', others == [('athhotel', 'athens-hotel-v4.png')], others)
@@ -59,7 +59,7 @@ srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=
 HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
-    route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,ART:ART,ARTFAIL:ARTFAIL,artIdFor:artIdFor,WX:WX};" + HOOK, 1))
+    route.fulfill(response=r, body=b.replace(HOOK, "if(/[?&]room=1/.test(location.search))artIdFor=function(){return 'athhotel'};window.__T={G:G,PBY:PBY,startVid:startVid,ART:ART,ARTFAIL:ARTFAIL,artIdFor:artIdFor,WX:WX};" + HOOK, 1))
 INIT = ("window.__CARDALL=1;window.__GAP213OLD=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     for v in ['ath_hotel1']:   # 2026-12-17: ath_hotel2(朝食)・ath_hotel3(チェックアウト)・ath_x_hotel_roof(屋上)は別の完成背景に差し替え済み
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
         pg = ctx.new_page(); pg.route(re.compile(r'/tour/athens/index\.html(\?.*)?$'), hooked)
-        pg.goto(base + '/tour/athens/index.html?check=1'); pg.wait_for_timeout(1000)
+        pg.goto(base + '/tour/athens/index.html?check=1&room=1'); pg.wait_for_timeout(1000)
         r = pg.evaluate("(v)=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=T.PBY[k]});if(!pl)return null;T.startVid(pl,v,'ev');return pl.id}", v)
         pg.wait_for_timeout(2500)
         i = pg.evaluate("(function(){var T=window.__T,id=T.artIdFor(T.G.scene);return {id:id,bg:id&&T.ART[id].bg,fail:Object.keys(T.ARTFAIL),vid:T.G.scene&&T.G.scene.vid}})()")
