@@ -157,13 +157,14 @@ with sync_playwright() as pw:
             if q.evaluate("()=>window.__T&&__T.G.phase") == 'cue': break
             q.wait_for_timeout(40)
         q.wait_for_timeout(300)
+        HLP = 'ヘルプ' if pg == 'tour/' else 'Help'   # 2027-01-02: ドーハから先の町はボタンも英語
         h0 = q.evaluate("()=>__T.save.help")
         b = q.evaluate("()=>{var b=document.querySelector('#panel .btn.help');return b?{t:b.textContent,camp:b.classList.contains('camp')}:null}")
-        chk('3c %s: 場面のヘルプは「ヘルプ」だけ(回数なし・強化合宿へ にならない)・scene=%s' % (pg, vid), b and b['t'] == 'ヘルプ' and not b['camp'], b)
+        chk('3c %s: 場面のヘルプは「ヘルプ」だけ(回数なし・強化合宿へ にならない)・scene=%s' % (pg, vid), b and b['t'] == HLP and not b['camp'], b)
         q.evaluate("()=>__T.save.help=0;")   # 旧仕様なら「強化合宿へ」になる状態にしても、ヘルプのまま
         q.evaluate("()=>__T.showCue()"); q.wait_for_timeout(250)
         b2 = q.evaluate("()=>{var b=document.querySelector('#panel .btn.help');return b?{t:b.textContent,camp:b.classList.contains('camp')}:null}")
-        chk('3d %s: 旧仕様の「使い切り」状態(save.help=0)でも「ヘルプ」のまま' % pg, b2 and b2['t'] == 'ヘルプ' and not b2['camp'], b2)
+        chk('3d %s: 旧仕様の「使い切り」状態(save.help=0)でも「ヘルプ」のまま' % pg, b2 and b2['t'] == HLP and not b2['camp'], b2)
         q.evaluate("()=>{__T.save.help=%s}" % h0)
         q.evaluate("()=>document.querySelector('#panel .btn.help').click()"); q.wait_for_timeout(60)
         stat = q.evaluate("()=>{var s=document.querySelector('#panel .stat');return s?s.textContent:''}")
@@ -171,7 +172,7 @@ with sync_playwright() as pw:
         h1 = q.evaluate("()=>__T.save.help")
         body = q.evaluate("()=>document.body.innerText")
         chk('3e %s: ヘルプを押したあとも回数の表示なし(状態文=%r・ボタン=%r)・save.help は動かない(%s→%s)・画面全体に旧表示なし' % (pg, stat, hb, h0, h1),
-            stat in ('', 'るるが かわりに いうよ') and hb in (None, 'ヘルプ') and h1 == h0 and not OLDRE.search(body), OLDRE.findall(body)[:3])
+            stat in ('', 'るるが かわりに いうよ') and hb in (None, HLP) and h1 == h0 and not OLDRE.search(body), OLDRE.findall(body)[:3])
         chk('3f %s: エラーなし' % pg, not q.errs, q.errs[:2])
         q.close()
 

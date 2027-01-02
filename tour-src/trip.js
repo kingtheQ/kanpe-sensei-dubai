@@ -1169,7 +1169,7 @@ var TRIP=(function(){
   css212();
   var o=document.createElement('div');o.className='sr-ov sr-u212';o.setAttribute('role','dialog');o.tabIndex=-1;o.setAttribute('data-u212',code);
   var card=E('div','sr-card'),bx=E('div','sr-pic'),tx=E('div','sr-txt');
-  tx.appendChild(E('p','sr-staff',U.e));if(jp212()){var j=E('p','sr-jp',U.j);j.setAttribute('lang','ja');tx.appendChild(j)}tx.appendChild(E('div','sr-hint','▶'));
+  tx.appendChild(E('p','sr-staff',U.e));tx.appendChild(E('div','sr-hint','▶'));   /* 2027-01-02(キング「読めないで終わるので邪魔」): 褒め言葉はどの町でも英語だけ */
   card.appendChild(bx);card.appendChild(tx);o.appendChild(card);document.body.appendChild(o);try{pic(bx)}catch(e){}
   var done=false;
   function close(){if(done)return;done=true;try{if(typeof stopSay==='function')stopSay()}catch(e){}try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);if(!preview)mark212('u212',code);if(k)k()}

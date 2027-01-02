@@ -75,7 +75,7 @@
    crew("Perfect! Thank you so much!",function(){later(500,function(){leave(true)})})}
   G.phase='pa';clearPanel();clearInterval(G.typeTimer);spSay=false;$m('tapHint').textContent='';
   setMsgInstant('Here is the microphone. Please read this card.',who0);
-  card=el('div','cue pacard');card.appendChild(el('span','lab','カンペ'));
+  card=el('div','cue pacard');card.appendChild(el('span','lab',en0102()?'Your line':'カンペ'));
   D.chunks.forEach(function(sn){var line=el('div','pal');sn.forEach(function(c){line.appendChild(el('span','pac',c))});card.appendChild(line)});
   panel.appendChild(card);row=el('div','row cuerow');panel.appendChild(row);show('idle');
   fit();requestAnimationFrame(fit)}

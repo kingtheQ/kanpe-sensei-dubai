@@ -2083,11 +2083,16 @@ var GO190={key:function(S){var k=S&&(S.goKey||(S.pl&&S.pl.id));return k?C190+':'
  mark:function(S){if(S)S.go1217=1;try{var k=GO190.key(S);if(!k)return;if(!save.go||typeof save.go!=='object')save.go={};if(save.go[k]!==1){save.go[k]=1;storeSave()}}catch(e){}}};
 if(PREF.intro!==1)PREF.intro=0;
 var JP190=/[぀-ヿ㐀-鿿]/,I190=null;
-function INTRO190(t){return (PREF.intro===1&&t&&JP190.test(t))?'':t}
+/*EN0102*/
+function INTRO190(t){return ((PREF.intro===1||en0102())&&t&&JP190.test(t))?'':t}
 function intro190On(raw){I190={sid:G.sid,raw:raw}}
 function intro190Off(){I190=null}
 function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}"""
+assert GO190_JS.count('/*EN0102*/') == 1
+GO190_JS = GO190_JS.replace('/*EN0102*/', _rd('enonly0102.js'))   # 2027-01-02: ドーハから先は英語だけ
 SHARED = [
+ ("var lb=el('span','lab',blind?'':'カンペ');", "var lb=el('span','lab',blind?'':en0102()?'Your line':'カンペ');"),
+ ('<span class="setlbl" aria-hidden="true">せってい</span>', '<span class="setlbl" aria-hidden="true">\'+(en0102()?\'Settings\':\'せってい\')+\'</span>'),
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
   "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,feel:Y.feel,kj:Y.kj,rl:Y.rl,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
@@ -2459,7 +2464,7 @@ def common(o, tz):
  if(left>0){h.textContent='ヘルプ\u3000残り'+left+'回';h.addEventListener('click',function(){useHelp(T)})}
  else{h.classList.add('camp');h.textContent='\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){startCamp()})}
  panel.appendChild(h)}""", r"""function addHelp(T){
- var h=el('button','btn help');h.type='button';h.textContent='ヘルプ';h.addEventListener('click',function(){useHelp(T)});
+ var h=el('button','btn help');h.type='button';h.textContent='ヘルプ';if(en0102())h.textContent='Help';h.addEventListener('click',function(){useHelp(T)});
  panel.appendChild(h)}""")
     o = rep(o, "if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||save.help<=0)return;\n G.phase='help';save.help--;", "if(G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')return;\n G.phase='help';")
     o = rep(o, r"""var hb=panel.querySelector('.btn.help');if(hb)hb.textContent=save.help>0?'ヘルプ\u3000残り'+save.help+'回':'ヘルプ\u3000つかいきった';""", "")

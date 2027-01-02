@@ -16,7 +16,8 @@ SWEEP = r"""async(o)=>{var E=function(k){return __T.ev(k)},D=E('DLG'),G=E('G'),s
   if(!o.off){var mh=function(){return document.querySelector('#msgText').offsetHeight},sz=function(){return [].map.call(c.querySelectorAll('.w'),function(e){return getComputedStyle(e).fontSize}).join()},a1=sz(),h1=mh();__save().keep.vc_off=1;VCOMP.sync();var c0=document.querySelector('#panel>.cue');fit(c0);c=c0;var a0=sz(),h0=mh();delete __save().keep.vc_off;VCOMP.sync();c=document.querySelector('#panel>.cue');fit(c);if(a0!==a1&&h0===h1)R.size.push([x[0],x[2],a0,a1])}
   var b=c.getBoundingClientRect(),w=[].map.call(c.querySelectorAll('.w'),function(e){return e.getBoundingClientRect()}).filter(function(r){return r.width}),rt=Math.max.apply(0,w.map(function(r){return r.right})),tp=Math.min.apply(0,w.map(function(r){return r.top})),y=c.querySelector('.vcway');
   if(rt>b.right-3)R.right.push([x[0],x[2],Math.round(rt-b.right)]);
-  if(!o.off){if(!y){R.way.push([x[0],x[2],'1行が無い']);continue}var q=y.getBoundingClientRect(),g=tp-q.bottom;R.min=Math.min(R.min,Math.round(g));if(g<12)R.tight++;if(g<0)R.gap.push([x[0],x[2],Math.round(g)]);if(q.height>30||y.scrollWidth>y.clientWidth+1||q.right>b.right)R.way.push([x[0],x[2],q.height])}
+  if(!o.off&&o.en){if(y)R.way.push([x[0],x[2],'英語だけの町で出た'])}
+  else if(!o.off){if(!y){R.way.push([x[0],x[2],'1行が無い']);continue}var q=y.getBoundingClientRect(),g=tp-q.bottom;R.min=Math.min(R.min,Math.round(g));if(g<12)R.tight++;if(g<0)R.gap.push([x[0],x[2],Math.round(g)]);if(q.height>30||y.scrollWidth>y.clientWidth+1||q.right>b.right)R.way.push([x[0],x[2],q.height])}
   else if(y)R.way.push([x[0],x[2],'オフなのに出た'])}
  stop();return R}"""
 MODES = [('声 390', 390, 844, {}), ('声 360', 360, 740, {}), ('単語を押す 360', 360, 740, {'silent': 1}), ('オフ 360', 360, 740, {'off': 1})]
@@ -27,7 +28,7 @@ with sync_playwright() as pw:
     for nm, w, h, o in MODES:
         cnt = 0; bad3 = {'right': [], 'gap': [], 'way': [], 'size': []}; tight = 0; mn = 999; er = []
         for c in (only or TOUR):
-            c = '' if c == 'nairobi' else c; p = P(br, c, w=w, h=h); r = p.g.evaluate(SWEEP, o); er += p.st()['errs']
+            c = '' if c == 'nairobi' else c; p = P(br, c, w=w, h=h); r = p.g.evaluate(SWEEP, dict(o, en=bool(c)));   # 2027-01-02: 日本語の案内は羽田・ナイロビまで。ほかの町は1行を出さない er += p.st()['errs']
             if SHOTS and not o and c in ('newyork', 'honolulu', 'london', 'singapore'):
                 for q, y in {'newyork': [('Next! Passport. What is the purpose of your visit?', '*Sightseeing*. *Here* is my *passport*.')], 'honolulu': [("Sure, you can. There's a trail to the top. But visitors need a reservation. Did you make one?", 'A *reservation*? *No*, *we* *did* *not* *know* that.')]}.get(c, []):
                     p.g.evaluate("a=>{var G=__T.ev('G');G.ti=0;G.scene.turns=[Object.assign({},G.scene.turns[0],{npc:a[0],cue:a[1]})];__T.ev('showCue')()}", [q, y]); p.go(300); p.shot('fit-' + c)
@@ -35,7 +36,7 @@ with sync_playwright() as pw:
             for k in bad3: bad3[k] += r[k]
         chk('%s: カンペ %d 文、長い語が紙の右から出ない' % (nm, cnt), (cnt > 4000 or only) and not bad3['right'], (len(bad3['right']), bad3['right'][:6]))
         if not o.get('off'): chk('%s: 1行とカンペが重ならない(いちばん狭い所 %dpx・12px未満 %d文)' % (nm, mn, tight), not bad3['gap'], (len(bad3['gap']), bad3['gap'][:6])); chk('%s: 文字の大きさがオフ(本編)と同じ' % nm, not bad3['size'], (len(bad3['size']), bad3['size'][:6]))
-        chk('%s: %s' % (nm, '番の1行は出ない' if o.get('off') else '番の1行は切れず、1行に収まる'), not bad3['way'], (len(bad3['way']), bad3['way'][:6]))
+        chk('%s: %s' % (nm, '番の1行は出ない' if o.get('off') else '番の1行は、ナイロビでは1行に収まり、ほかの町では出ない'), not bad3['way'], (len(bad3['way']), bad3['way'][:6]))
         chk('%s: ページのエラーなし' % nm, not er, er[:3])
     br.close()
 print('結果: 失敗 %d' % len(bad)); sys.exit(1 if bad else 0)

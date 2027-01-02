@@ -201,9 +201,9 @@ var VCOMP=(function(){
  function deco(){if(PB||!OB)return;PB=1;try{
   var ok=on()&&G.view==='scene'&&G.scene&&!G.camp,T=ok&&G.scene.turns?G.scene.turns[G.ti]:null,c=panel.querySelector('.cue'),f=panel.querySelector('.ftbox'),b=panel.querySelector('.dqbox,.jcards'),o=panel.querySelector('.vcway');
   if(!ok){if(o)o.parentNode.removeChild(o);if(c){c.classList.remove('vcw');glow(c,null);if(o)fitCue(c)}}
-  else if(c){if(!(T&&T.diag)){glow(c,T);if(!o){var bl=c.classList.contains('blind');c.classList.add('vcw');c.appendChild(way(bl?'ear':!SR||PREF.silent?'tap':'read'));fitCue(c)}}}
-  else if(f){if(!o)f.insertBefore(way('free'),f.firstChild)}
-  else if(b&&!o&&T&&T.opts&&!T.pk&&G.phase==='opts')panel.insertBefore(way('pick'),b);
+  else if(c){if(!(T&&T.diag)){glow(c,T);if(!o&&!en0102()){var bl=c.classList.contains('blind');c.classList.add('vcw');c.appendChild(way(bl?'ear':!SR||PREF.silent?'tap':'read'));fitCue(c)}}}
+  else if(f){if(!o&&!en0102())f.insertBefore(way('free'),f.firstChild)}
+  else if(b&&!o&&!en0102()&&T&&T.opts&&!T.pk&&G.phase==='opts')panel.insertBefore(way('pick'),b);
   if(b&&T&&T.opts||b&&!ok)[].forEach.call(b.querySelectorAll('.dq>span:last-child'),function(p){var t=p.textContent,q=ok?ask(T):'',hit=ok&&T.opts.some(function(x){return x.y&&cueText(x.y)===t}),sp=q&&hit?VTAG.back(q,t):[];if(sp.length||p.querySelector('.vb'))fill(p,t,sp)});
   if(OB2)OB2.takeRecords()}finally{PB=0}}
  var OB2=null;

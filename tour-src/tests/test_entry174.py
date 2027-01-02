@@ -77,7 +77,7 @@ with sync_playwright() as pw:
             for k in range(3):
                 pg.evaluate("()=>{var h=document.querySelector('#panel .btn.help');if(h)h.click()}"); pg.wait_for_timeout(500)
             p = pg.evaluate(PRACTICE); hb.append([vid, t, p])
-        okb = bool(hb) and all(x[1] in (None, 'ヘルプ') and none_open(x[2]) for x in hb)
+        okb = bool(hb) and all(x[1] in (None, 'ヘルプ' if name == 'tour' else 'Help') and none_open(x[2]) for x in hb)
         chk('%s (b) ヘルプは「ヘルプ」だけ・押しても練習の画面へ行かない' % name, okb, hb); res.append(okb)
         ctx.close()
         # (c) スパルタの日

@@ -3520,7 +3520,7 @@ var TRIP=(function(){
   css212();
   var o=document.createElement('div');o.className='sr-ov sr-u212';o.setAttribute('role','dialog');o.tabIndex=-1;o.setAttribute('data-u212',code);
   var card=E('div','sr-card'),bx=E('div','sr-pic'),tx=E('div','sr-txt');
-  tx.appendChild(E('p','sr-staff',U.e));if(jp212()){var j=E('p','sr-jp',U.j);j.setAttribute('lang','ja');tx.appendChild(j)}tx.appendChild(E('div','sr-hint','▶'));
+  tx.appendChild(E('p','sr-staff',U.e));tx.appendChild(E('div','sr-hint','▶'));   /* 2027-01-02(キング「読めないで終わるので邪魔」): 褒め言葉はどの町でも英語だけ */
   card.appendChild(bx);card.appendChild(tx);o.appendChild(card);document.body.appendChild(o);try{pic(bx)}catch(e){}
   var done=false;
   function close(){if(done)return;done=true;try{if(typeof stopSay==='function')stopSay()}catch(e){}try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);if(!preview)mark212('u212',code);if(k)k()}
@@ -4422,7 +4422,7 @@ var CHIP_MINC=2*Math.ceil(FIT_MIN_S*1.2)+2+56;
 
 function showCue(){
  G.cueSil=PREF.silent;G.cueMode=PREF.mode;G.phase='cue';clearPanel();var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.feel?feelOpts:T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;
- var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':'')+(blind&&nkOn(T)?' nk':''));var lb=el('span','lab',blind?'':'カンペ');card.appendChild(lb);
+ var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':'')+(blind&&nkOn(T)?' nk':''));var lb=el('span','lab',blind?'':en0102()?'Your line':'カンペ');card.appendChild(lb);
  var spans=toks.map(function(k){var s=el('span','w'+(k.s?' s':''),blind?'':k.txt);card.appendChild(s);return s});
  panel.appendChild(card);var stat=el('div','stat','');card.appendChild(stat);
  var row=el('div','row cuerow');var demo=el('button','btn sub',blind?'🔊':'おてほん');demo.type='button';demo.setAttribute('aria-label','おてほん');
@@ -5092,7 +5092,7 @@ function onPass(){
 function noteWeak(T){if(!T||G.camp)return;try{G.pcLast={cue:T.cue,ts:Date.now(),v:G.scene&&G.scene.vid}}catch(e){}var c=T.cue;save.weak=save.weak.filter(function(w){return w.c!==c});save.weak.unshift({c:c,j:T.cueJp||''});save.weak=save.weak.slice(0,8);storeSave()}
 function addHelp(T){
  if(T&&T.nh)return;
- var h=el('button','btn help');h.type='button';h.textContent='ヘルプ';h.addEventListener('click',function(){useHelp(T)});
+ var h=el('button','btn help');h.type='button';h.textContent='ヘルプ';if(en0102())h.textContent='Help';h.addEventListener('click',function(){useHelp(T)});
  panel.appendChild(h)}
 function useHelp(T){
  if(G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')return;
@@ -5130,14 +5130,20 @@ var GO190={key:function(S){var k=S&&(S.goKey||(S.pl&&S.pl.id));return k?C190+':'
  mark:function(S){if(S)S.go1217=1;try{var k=GO190.key(S);if(!k)return;if(!save.go||typeof save.go!=='object')save.go={};if(save.go[k]!==1){save.go[k]=1;storeSave()}}catch(e){}}};
 if(PREF.intro!==1)PREF.intro=0;
 var JP190=/[぀-ヿ㐀-鿿]/,I190=null;
-function INTRO190(t){return (PREF.intro===1&&t&&JP190.test(t))?'':t}
+/* ---- 日本語の案内は羽田とナイロビまで(キング 2027-01-02) ----
+   都市ページ(tour/<町>/ … ドーハから先の町。羽田とナイロビは tour/ の直下)では、画面を英語だけで進める:
+   場面の入りの日本語の地の文・カンペの番の1行(動詞のコンパス)を出さず、ボタンと札は Help / Settings / Your line。
+   ルールの説明(設定の中・出発できる時刻・道具の使い方)と、日本で話す場面の日本語は変えない */
+function en0102(){return /\/tour\/(?!ending\/|maptest\/)[a-z]+\/(index\.html)?$/.test(location.pathname)}
+
+function INTRO190(t){return ((PREF.intro===1||en0102())&&t&&JP190.test(t))?'':t}
 function intro190On(raw){I190={sid:G.sid,raw:raw}}
 function intro190Off(){I190=null}
 function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}
 var SETICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#05070f"/><circle cx="15" cy="12" r="2.4" fill="#05070f"/><circle cx="8" cy="17" r="2.4" fill="#05070f"/></svg>';
 function openWorld1222(u){if(typeof PKMAP!=='undefined'&&PKMAP.open)PKMAP.open({gate:u});else location.href=u}
 function mkWorldBtn(){var b=el('button','setbtn','🌏');b.type='button';b.setAttribute('aria-label','世界マップへ');b.style.fontSize='18px';b.addEventListener('click',function(){openWorld1222('../../world/?map=1')});return b}
-function mkSetBtn(id){var b=id?$m(id):el('button','setbtn');b.type='button';b.setAttribute('aria-label','せってい');b.innerHTML=SETICON+'<span class="setlbl" aria-hidden="true">せってい</span>';b.classList.add('lb');b.addEventListener('click',openSettings);return b}   /* タスク226: 絵の横(下)に「せってい」の文字。読み上げは aria-label の「せってい」1回だけ */
+function mkSetBtn(id){var b=id?$m(id):el('button','setbtn');b.type='button';b.setAttribute('aria-label','せってい');b.innerHTML=SETICON+'<span class="setlbl" aria-hidden="true">'+(en0102()?'Settings':'せってい')+'</span>';b.classList.add('lb');b.addEventListener('click',openSettings);return b}   /* タスク226: 絵の横(下)に「せってい」の文字。読み上げは aria-label の「せってい」1回だけ */
 function viewName(){var v=G.view;if(v==='map')return 'マップ';if(v==='booth')return '羽田空港 発音教室';if(v==='pho')return 'フォニックス';if(v==='scene')return '会話の場面';return ''}
 function sSec(t){var s=el('section','sset');s.appendChild(el('span','stag',t));return s}
 function sToggle(tt,dd,key){var r=el('div','stg'),tx=el('div','tx');tx.appendChild(el('div','tt',tt));tx.appendChild(el('div','dd',dd));var b=el('button','tgl');b.type='button';b.setAttribute('aria-label',tt);b.setAttribute('aria-pressed',PREF[key]?'true':'false');
@@ -13653,9 +13659,9 @@ var VCOMP=(function(){
  function deco(){if(PB||!OB)return;PB=1;try{
   var ok=on()&&G.view==='scene'&&G.scene&&!G.camp,T=ok&&G.scene.turns?G.scene.turns[G.ti]:null,c=panel.querySelector('.cue'),f=panel.querySelector('.ftbox'),b=panel.querySelector('.dqbox,.jcards'),o=panel.querySelector('.vcway');
   if(!ok){if(o)o.parentNode.removeChild(o);if(c){c.classList.remove('vcw');glow(c,null);if(o)fitCue(c)}}
-  else if(c){if(!(T&&T.diag)){glow(c,T);if(!o){var bl=c.classList.contains('blind');c.classList.add('vcw');c.appendChild(way(bl?'ear':!SR||PREF.silent?'tap':'read'));fitCue(c)}}}
-  else if(f){if(!o)f.insertBefore(way('free'),f.firstChild)}
-  else if(b&&!o&&T&&T.opts&&!T.pk&&G.phase==='opts')panel.insertBefore(way('pick'),b);
+  else if(c){if(!(T&&T.diag)){glow(c,T);if(!o&&!en0102()){var bl=c.classList.contains('blind');c.classList.add('vcw');c.appendChild(way(bl?'ear':!SR||PREF.silent?'tap':'read'));fitCue(c)}}}
+  else if(f){if(!o&&!en0102())f.insertBefore(way('free'),f.firstChild)}
+  else if(b&&!o&&!en0102()&&T&&T.opts&&!T.pk&&G.phase==='opts')panel.insertBefore(way('pick'),b);
   if(b&&T&&T.opts||b&&!ok)[].forEach.call(b.querySelectorAll('.dq>span:last-child'),function(p){var t=p.textContent,q=ok?ask(T):'',hit=ok&&T.opts.some(function(x){return x.y&&cueText(x.y)===t}),sp=q&&hit?VTAG.back(q,t):[];if(sp.length||p.querySelector('.vb'))fill(p,t,sp)});
   if(OB2)OB2.takeRecords()}finally{PB=0}}
  var OB2=null;
