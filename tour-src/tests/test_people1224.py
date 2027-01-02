@@ -36,7 +36,7 @@ subprocess.run(['node', os.path.join(HERE, 'size237_harness.js'), ROOT, out], ch
 raw = json.load(open(out, encoding='utf-8'))['M']
 src = open(os.path.join(HERE, 'audit172', 'measure172.py'), encoding='utf-8').read(); ns = {'os': os, 'ROOT': ROOT, 'Image': Image}
 exec(src[src.index('ART = os.path.join'):src.index('PAGES = [')], ns)
-CUT = {'n1218h154-l_rain', 'n1218h118-n_cab', 'n1220h118-sg_counter'}   # カウンター・前の座席の向こう(足まで出ない)
+CUT = {'n1217h119-f_baker2', 'n1218h154-l_rain', 'n1218h118-n_cab', 'n1220h118-sg_counter'}   # カウンター・前の座席の向こう(足まで出ない)。2027-01-02 f_baker2: 駅のベーカリーの新しい絵で、台の向こうに立つ
 used = {}; gone = []; size = []; aniso = []; n_king = n_lulu = 0
 for k, v in raw.items():
     dr = [r for r in v['dr'] if None not in r]; fig = ns['figures'](dr)
@@ -55,7 +55,7 @@ for k, v in raw.items():
 ok('B 117人とも、どこかの場面で描かれる(%d場面)' % len(set().union(*used.values())), set(used) == set(Q.P) and len(set().union(*used.values())) >= 240, sorted(set(Q.P) - set(used)))
 ok('C 作り直しの人がいる全場面に、キングとルルもいる(消えた人がいない)', not gone, gone[:4])
 ng = [x[:4] for x in size if not x[4]]
-ok('D 全身がキングの 0.94〜1.05 倍(カウンター・座席の向こうの3人は頭が 0.90〜1.10 倍)(%d組)' % len(size), len(size) >= 240 and not ng, ng[:8])
+ok('D 全身がキングの 0.94〜1.05 倍(カウンター・座席の向こうの4人は頭が 0.90〜1.10 倍)(%d組)' % len(size), len(size) >= 240 and not ng, ng[:8])
 ok('E 縦と横の倍率が同じ(縦だけ縮めない)', not aniso, aniso[:5])
 # ---- 影の幅 ----
 sw = []

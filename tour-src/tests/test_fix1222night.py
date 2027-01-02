@@ -122,7 +122,7 @@ with sync_playwright() as pw:
             ev(pg, "(function(){ARTframe=window.__af0;showMap();G.view='map'})()"); pg.evaluate("window.__DR={}")
             ev(pg, "startVid(PBY.calley,'doh_city_t2',null)"); pg.wait_for_timeout(1500)
             dr, k, l = drawn(pg)
-            chk('D1 絵の1コマで例外が出ても、絵のループは止まらない(例外は数える・次の場面でキングとルルが描かれる)', n1 > 0 and k and l and 'doha-souq-alley-v1.png' in dr, (n1, k, l))
+            chk('D1 絵の1コマで例外が出ても、絵のループは止まらない(例外は数える・次の場面でキングとルルが描かれる)', n1 > 0 and k and l and 'doha-souq-bench-bit.png' in dr, (n1, k, l))
             # チェックモードは、済んだ到着の場所にも入れる(点検のため)
             ev(pg, "(function(){save.seen.doh_immig1=1;showMap();G.view='map'})()"); pg.wait_for_timeout(300)
             ev(pg, "OM198.tap('dimmig')"); pg.wait_for_timeout(2500)

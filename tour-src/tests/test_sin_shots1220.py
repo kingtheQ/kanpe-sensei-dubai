@@ -26,8 +26,9 @@ import data
 for x in data.D:
     if x['id'].startswith('sin_'): SP[x['id']] = x['sp']
 # (場面, GO の前に期待する絵, GO のあとに期待する絵, 写真の名前)
-CASES = [(e[2], None, e[0], e[0]) for e in G.SIN if e[0] not in ('gvrooms0', 'gvfridge0', 'gvroom1', 'gvroom2', 'gvroom3')]
-CASES += [('sin_hotel_rooms', 'gvrooms0', 'gvroom1', 'rooms'), ('sin_hotel_fridge', 'gvfridge0', 'gvroom3', 'fridge'), ('sin_bay_night', None, 'sinstreet', 'bay_night'), ('sin_x_apt_vortex', None, 'apt_sin_x_apt_vortex', 'apt_vortex')]
+NEW0102 = {'sin_x_cable_ticket': 'usincable', 'sin_x_apt_vortex': 'usinvort'}   # 2027-01-02 場所ごとの背景(bguniq0102)に替わった場面
+CASES = [(e[2], None, NEW0102.get(e[2], e[0]), e[0]) for e in G.SIN if e[0] not in ('gvrooms0', 'gvfridge0', 'gvroom1', 'gvroom2', 'gvroom3')]
+CASES += [('sin_hotel_rooms', 'gvrooms0', 'gvroom1', 'rooms'), ('sin_hotel_fridge', 'gvfridge0', 'gvroom3', 'fridge'), ('sin_bay_night', None, 'sinstreet', 'bay_night'), ('sin_x_apt_vortex', None, NEW0102['sin_x_apt_vortex'], 'apt_vortex')]
 def drawn(pg):
     return pg.evaluate("window.__dr.slice(-400)")
 def last_frame(pg):

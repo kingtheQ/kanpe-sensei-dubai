@@ -13,6 +13,7 @@ def chk(n, ok, v=''):
 A = os.path.join(ROOT, 'tour/assets/art/')
 N = dict(rvn=14, ath=10, rom=9, zur=9, fra=5, lon=10, lis=6, nyc=4, syd=7)
 chk('1 74場面(都市ごとの数。2026-12-28 絵の結びがなかった rvn_x_apt_busback を足した)', len(MAP) == 74 and all(sum(v.startswith(c) for v in MAP) == n for c, n in N.items()))
+NEW0102 = dict(ath_x_apt_exitone='uathexit', rom_x_apt_express='urompexp', rom_hotel_checkout='uromlobby', zur_info1='uzurinfo', syd_x_apt_link='usydlink')   # 2027-01-02 使い回しだった5場面は、場所ごとの背景(bguniq0102)へ移った
 FLOOR = dict(cbathtaxi=750, cbathexit=750, cbathrail=820, cbromtaxi=734, cblisgate=800, cbrvbag=935, cbsydsec=923)      # 905 が車道・線路・手前の座席になる絵と、ベルトの手前の床がせまい絵だけ、床の線に合わせる。cbrvbag は 2026-12-28 に 923→935(係の人の足がベルトの上に乗っていたので床の線 893 へ下げ、ふたりは『相手より40px以上手前』の決まりのぶん手前へ)
 HUB = dict(ath=('ataxi', 'cbathtaxi'), rom=('mtaxi', 'cbromtaxi'))
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]; R = []; shots = []; park = []; M = "()=>{var m=__T.G.scene.mot1223;return m&&{p:m.p,v:m.v}}"
@@ -40,8 +41,8 @@ with sync_playwright() as pw:
             chk('15 %s 乗り物を選ぶ画面の絵は %s・車が来て止まっている' % HUB[c], g['hub'] and g['id'] == HUB[c][1] and g['p'] >= 4, g)
         pg.context.close()
     br.close()
-chk('4 背景50枚・1536×960', len(set(r['bg'] for r in R)) == 50 and all(Image.open(A + r['bg']).size == (1536, 960) for r in R), len(set(r['bg'] for r in R)))
-chk('5 場面と背景の結び', all(r['id'] == MAP[r['v']] for r in R))
+chk('4 背景54枚(前の49枚＋場所ごとの5枚)・1536×960', len(set(r['bg'] for r in R)) == 54 and all(Image.open(A + r['bg']).size == (1536, 960) for r in R), len(set(r['bg'] for r in R)))
+chk('5 場面と背景の結び', all(r['id'] == NEW0102.get(r['v'], MAP[r['v']]) for r in R))
 chk('6 キングの高さ298px・足もと905(床の線がちがう絵だけ別)・ルルが左', all(r['h'] == 298 and r['by'] == FLOOR.get(r['id'], 905) and r['left'] for r in R), [(r['v'], r['h'], r['by']) for r in R if r['h'] != 298 or r['by'] != FLOOR.get(r['id'], 905)])
 chk('7 どの場面にも、話す人全員(2人目の車掌・運転手なども)の絵がある', all(not r['npc'] for r in R), [(r['v'], r['npc']) for r in R if r['npc']])
 miss = sorted(set(i for r in R for i in r['imgs'] if not os.path.exists(A + i))); chk('8 使う絵が全部ある', not miss, miss)
@@ -54,7 +55,7 @@ B = lambda v: [m['by'] for m in q[v] if m['k'] == 'belt']
 chk('11 荷物の底の線', B('lis_bag1') == [600] and B('nyc_bag1') == [660] and B('syd_dep_exit1') == [688] and 636 in B('lon_dep_gate1'))
 chk('12 AirTrain は動かさない', not q['nyc_x_apt_airtrain'] and not q['nyc_x_apt_terminal'])
 PK = [(r['v'], m) for r in R for m in r['mot'] if m['k'] == 'park']
-chk('13 車・バス・トナカイは前を向いて来る(絵が左向き=右から off>0 / ローマのタクシーだけ右向き=左から off<0)', len(PK) == 7 and all((m['off'] < 0) == (v == 'rom_taxi1') for v, m in PK), [(v, m['off']) for v, m in PK])
+chk('13 車・バス・トナカイは前を向いて来る(絵が左向き=右から off>0 / ローマのタクシーだけ右向き=左から off<0)', len(PK) == 6 and 'ath_x_apt_exitone' not in dict(PK) and all((m['off'] < 0) == (v == 'rom_taxi1') for v, m in PK), [(v, m['off']) for v, m in PK])
 chk('14 ローマのタクシーは、歩道の運転手より手前に描く', [m.get('over') for v, m in PK if v == 'rom_taxi1'] == [1])
 import base64, io
 sh = Image.new('RGB', (398 * len(shots) - 8, 450), 'white')

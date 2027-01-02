@@ -13,6 +13,8 @@ import numpy as np
 from PIL import Image
 import rome_chars_sheet as R
 import prep_rome_chars1217 as P
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'tour-src'))
+import bguniq0102_data as BU; NEWBG = {q['bg'] for q in BU._m.SLOTS}
 import people1224 as RED   # 2026-12-24 人物117人の作り直し絵(もらったファイルそのまま。素材の見張りは RED.problems、頭の実測は RED.head)
 ROOT = R.ROOT; NPC = os.path.join(ROOT, 'tour', 'assets', 'art', 'npc')
 bad = []
@@ -91,7 +93,10 @@ with sync_playwright() as pw:
             chk('%s: JS エラーなし・#sceneA は pixelated' % vid, errs == [] and ir == 'pixelated', (errs, ir))
             continue
         z = n[3] / im0.height
-        chk('%s: 縮尺 %.3f(1.00±0.05。1回だけの縮小=ぼかさない)' % (vid, z), abs(z - 1) <= .05, z)
+        if info['bg'] in NEWBG:   # 2027-01-02 おちゃの新しい背景はキングが基準の298px。人物は、全身がキングと同じ高さ(0.94〜1.05倍)・頭がキングの0.9〜1.1倍(キング 2026-12-25 の決まり)
+            zk = max(b[1] + b[3] for b in K) - min(b[1] for b in K); hk = (RED.head(nm[:-4]) or P.HEAD[key]) * z / 140.5
+            chk('%s: 全身がキングの %.3f倍(0.94〜1.05)・頭が %.3f倍(0.9〜1.1)' % (vid, n[3] / zk, hk), .94 <= n[3] / zk <= 1.05 and .9 <= hk <= 1.1, (n[3], zk, hk))
+        else: chk('%s: 縮尺 %.3f(1.00±0.05。1回だけの縮小=ぼかさない)' % (vid, z), abs(z - 1) <= .05, z)
         feet = n[1] + n[3]; kfeet = max(b[1] + b[3] for b in K) if K else 0
         gap = int(re.search(r'ART254GAP=(\d+)', art).group(1))   # タスク254: 横に立つ話し相手はふたりの向こう側(足もと GAP px 奥)に立つ決まり。ふたりと同じ線(by)に立つ場面は GAP=0
         flr = FLR.get(info['bg'])   # 2026-12-28: 床がせまい背景は、GAP px 奥だと足が壁・水面・家具の上になる → 相手は床の線(art.js の ARTFLOOR1228)ちょうどに立つ

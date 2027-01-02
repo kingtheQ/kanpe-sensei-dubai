@@ -112,7 +112,7 @@ for v, sp, key, g in TABLE:
     sm = [r['sm'] for r, b in npc]
     chk('%s: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated' % v, not any(sm) and css == 'pixelated', (sm, css))
     sxs = [b[4] for r, b in npc]
-    FLAT = v == 'ath_x_acro_guard'   # 2026-12-23 平面の背景(丘の上の遺跡)に移り、キングが基準の298pxになった。全身がキングの0.95倍になるところまでだけ広げる(到着の決まりと同じ下限)
+    FLAT = v in ('ath_x_acro_guard', 'ath_x_plaka_walk')   # 2027-01-02 プラカの路地も、キングが基準の298pxの新しい背景になった。 2026-12-23 平面の背景(丘の上の遺跡)に移り、キングが基準の298pxになった。全身がキングの0.95倍になるところまでだけ広げる(到着の決まりと同じ下限)
     if FLAT:   # 2026-12-24 作り直しの絵(もとの背景=キング 238px に合わせた高さ)。全身がキングの 0.95 倍(到着の決まりと同じ下限)になる所までだけ、同じ縦横比で広げる
         fb = max(b[3] for r, b in npc) - min(b[1] for r, b in npc); kb0 = max(b[3] for r, b in kg) - min(b[1] for r, b in kg)
         chk('%s: 全身がキングの 0.94〜0.97 倍(人物 %dpx・キング %dpx)' % (v, fb, kb0), .94 <= fb / kb0 <= .97, fb / kb0)

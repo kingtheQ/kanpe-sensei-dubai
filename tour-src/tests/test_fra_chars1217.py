@@ -19,7 +19,7 @@ bad = []
 def chk(n, ok, v=''):
     print(('OK  ' if ok else 'NG  ') + n, v if (v != '' and not ok) else '', flush=True)
     if not ok: bad.append(n)
-CLERK = {'f_fruit', 'f_wurst', 'f_cheese', 'f_checkout', 'f_stand', 'f_museum', 'f_tower'}   # カウンター越し(clerk)
+CLERK = {'f_baker2', 'f_fruit', 'f_wurst', 'f_cheese', 'f_checkout', 'f_stand', 'f_museum', 'f_tower'}   # カウンター越し(clerk)
 # ---- (1) 素材 ----
 chk('元絵20枚が 1024×1024', all(Image.open(os.path.join(P.SRC, s + '.jpg')).size == (1024, 1024) for s in P.FILES))
 miss, notrans, soft, notnear, halo = [], [], [], [], []; redbad = []; nred = 0

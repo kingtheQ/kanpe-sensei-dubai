@@ -69,7 +69,7 @@ with sync_playwright() as pw:
             chk(v + ' ルルの番でもキング・ルルは消えない', 'tk-lulu-back' in f2 and any(k in f2 for k in ('tk-king-back', 'honolulu-king-shower')))
             pg.evaluate("()=>__T.spk(null)")
         if city == 'honolulu': chk('借り絵のまま使う場面は変えていない(サーフボード貸しの人)', pg.evaluate("()=>__T.ART[__T.artIdFor({vid:'hnl_x_duke',d:__T.DLG.hnl_x_duke})].dep.npcS.h_duke.n") == 't-backpacker-front')
-        else: chk('税関の場面は係員の絵のまま', pg.evaluate("()=>__T.ART[__T.artIdFor({vid:'sin_customs1',d:__T.DLG.sin_customs1})].dep.npcS.sg_cust.n") == 'n153h56-cust')
+        else: chk('税関の場面は係員の絵のまま', pg.evaluate("()=>__T.ART[__T.artIdFor({vid:'sin_customs1',d:__T.DLG.sin_customs1})].dep.npcS.sg_cust") == 'n153h56-cust')
         chk(city + ' 絵の読み込み失敗0・絵の例外0・JSエラー0', not pg.evaluate("()=>Object.keys(__T.ARTFAIL||{})") and pg.evaluate("()=>((window.__ARTERR||{}).n||0)+(window.__ARTERR1222||0)") == 0 and not pg.errs, pg.errs[:2])
         pg.context.close()
     br.close()

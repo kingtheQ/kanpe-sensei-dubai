@@ -141,7 +141,7 @@ with sync_playwright() as pw:
     pg.evaluate(START, 'doh_bag1'); pg.wait_for_timeout(700)
     ok(pg.evaluate('()=>__AMB.want()') == 'doh-terminal' and pg.evaluate("()=>__T.ARR.of(__T.aid(),__T.G.scene.vid)") is None, 'C10 ドーハのほかの場面(荷物)は今までどおり(音 doh-terminal・人の層なし)')
     pg.evaluate(START, 'doh_dep_passport'); pg.wait_for_timeout(900)
-    ok(pg.evaluate('()=>__T.aid()') in ('dimmig', 'dimmig2') and pg.evaluate("()=>__T.ARR.of(__T.aid(),__T.G.scene.vid)") is None and pg.evaluate('()=>__T.ARR.last()') is None, 'C10b 同じ絵を使う出発の出国審査(doh_dep_passport)には、人の層を出さない')
+    ok(pg.evaluate('()=>__T.aid()') == 'udohpass' and pg.evaluate("()=>__T.ARR.of(__T.aid(),__T.G.scene.vid)") is None and pg.evaluate('()=>__T.ARR.last()') is None, 'C10b 出発の出国審査(doh_dep_passport。2027-01-02 から自分だけの絵)には、人の層を出さない')
     ok(not pg.evaluate('()=>window.__errs'), 'C11 doha: 画面のエラーなし', pg.evaluate('()=>window.__errs'))
     ctx.close()
     ctx, pg = open_page(br, BASE, 'singapore')

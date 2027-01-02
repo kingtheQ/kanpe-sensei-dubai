@@ -65,6 +65,7 @@ for aid, line in ARTS.items():
 from playwright.sync_api import sync_playwright
 srv, base = L.serve()
 SAMPLE = ['lon_tube_lost', 'lon_fish_chips', 'lon_x_museum_lost', 'lon_x_ev_lulu_bus', 'lis_metro_card', 'lis_nata', 'lis_x_river_bridge', 'lis_x_belem_tower']
+have['lis_metro_card'] = ('ulisgates', 'lisbon-metro-gates-bit.png')   # 2027-01-02 画面で出るのは、場所ごとの背景(bguniq0102)の改札の絵
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     for v in SAMPLE:

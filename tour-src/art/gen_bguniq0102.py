@@ -38,10 +38,9 @@ def lay(q, assets=None):
     L = LAY.get(q['key'], []); a = assets or ASSETS
     return L if L and all(os.path.exists(os.path.join(a, f)) for f in _ly.files(L)) else []
 def _js(q, assets):
-    L = lay(q, assets)
-    if L: return q['js'].replace(",mode:'wide'", ",mode:'wide',lay:" + g.js(L), 1)
+    L = lay(q, assets); j = q['js'].replace(",mode:'wide'", ",mode:'wide',lay:" + g.js(L), 1) if L else q['js']
     st = [s for s in q['strips'] if os.path.exists(os.path.join(assets, s['img']))]      # 点滅する板などの重ねは、その素材もある時だけ
-    return q['js'].replace(",mode:'wide'", ",mode:'wide',strips:" + g.js(st), 1) if st else q['js']
+    return j.replace(",mode:'wide'", ",mode:'wide',strips:" + g.js(st), 1) if st else j
 def _ov(q, a):
     L = lay(q, a); o = ['lay:' + g.js(L)] if L else []
     st = (q.get('ov') or {}).get('staff'); h = 'ART.%s.hall' % q['like']

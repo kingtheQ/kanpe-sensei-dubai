@@ -80,7 +80,8 @@ def rome(U, V):
     U('uromtrat', 'rome-trattoria-night', 'rom_trat_1 rom_trat_neighbor rom_trat_bill', 700, {'m_trat': ('n1217h116-m_trat', 1130, 845, 104), 'm_neighbor': ('n1217h116-m_neighbor', 1130, 845, 152), 'm_bill': ('w-front-man-dashiki', 1130, 845, 90)})
     U('uromsouv', 'rome-souvenir-shop', 'rom_shop1', 560, {'m_shop': 't-woman-hijab-front'}, clerk=(760, 396, 576, {'m_shop': 2.5}))
     U('uromtick', 'rome-termini-tickets', 'rom_dep_ticket1', 700, {'m_tk': 'o-front-officer-blue'}, clerk=(935, 410, 590, {'m_tk': 2.5}))
-    U('urompart', 'rome-termini-board', 'rom_dep_platform1', 700, {'m_board': ('o-front-officer-blue', 980, 845, 70)})
+    U('urompart', 'rome-termini-board', 'rom_dep_platform1', 700, {'m_board': ('o-front-officer-blue', 980, 845, 70)},
+      strips=[dict(img='rome-departure-board-strip.png', x=902, y=168, fw=420, fh=240, n=2, step=1)])      # 右の板(Partenze)の行は、前からある重ね絵。ミラノの行が光る
     U('uromlobby', 'rome-hotel-lobby', 'rom_hotel1 rom_hotel_checkout', 560, {'m_front': 'w-front-man-suit-1', 'm_checkout': 'w-front-man-suit-1'}, clerk=(830, 360, 540, {'m_front': 2.5, 'm_checkout': 2.5}))      # おちゃの絵(2027-01-02夜)。同じホテルのフロントなので Check-in と Check-out に使う
 
 
