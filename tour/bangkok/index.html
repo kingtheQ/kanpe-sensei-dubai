@@ -13458,6 +13458,27 @@ var VTAG=(function(){
  self.lem=lem;self.reply=function(q,y){init();var S={},L={},o=[];if(!D)return o;y=String(y||'').replace(/\u2019/g,"'");q=String(q||'').replace(/\u2019/g,"'");self.line(q).forEach(function(x){S[lem(q.slice(x[0],x[1]))]=1});
   tag(y).forEach(function(x){L[x[0]]=1});atoms(y).forEach(function(a){if(!S[lem(a.w)])return;var be=y.slice(0,a.a);if(a.w==="'s"&&!/\b(it|that|there|here|he|she|what|where|who|how|let|this|everything|everyone|nothing)$/i.test(be)||a.w==='close'&&/\b(so|very|too|really)\s+$/i.test(be))return;   /* my mother's の 's ・so close は動詞ではない */
   if(!(L[a.a]||BE[a.w]||DO[a.w]||HV[a.w]||MOD[a.w]||F[a.w]&&!AMB[a.w]&&!NO[a.w]))return;o.push([a.a,a.b])});return o};
+ /* 見せ方(キング 2027-01-02「3箇所光ると、どこがポイントか分かりません」「聞かれた形と返す形の対応が見えるように」): 光る所を2色に分けて、質問と答えで同じ色にする。
+    vh = 助けの言葉(do / does / did / would / can / are …。ピンク)、無印 = 中身の動詞(黄色)。続く動詞は1つの塊(want to go)。
+    What … do? の do は「自分の動詞に入れかえる所」なので光らせない(What would you like to do? → I'd like to …) */
+ var MODW=/^(will|would|can|could|shall|should|may|might|must)$/;
+ function word(t,x){return t.slice(x[0],x[1]).toLowerCase().replace(/\u2019/g,"'")}
+ function join(t,S){var o=[];S.forEach(function(x){var p=o[o.length-1];if(p&&!p[2]&&!x[2]&&/^\s+(to\s+)?$/i.test(t.slice(p[1],x[0])))p[1]=x[1];else o.push(x)});return o}
+ self.pair=function(t){init();t=String(t||'');var all=self.line(t),o=[],r=/[^.?!\u2026]*(?:[.?!\u2026]+["'\u201D\u2019)]*|$)/g,m;if(!all.length)return o;
+  while((m=r.exec(t))&&m[0]){var a=m.index,b=a+m[0].length,S=all.filter(function(x){return x[0]>=a&&x[1]<=b});if(!S.length)continue;
+   var wh=/\bwhat\b/i.test(t.slice(a,S[0][0])),cut={};
+   S=S.filter(function(x,i){if(wh&&i&&/^(do|doing|done)$/.test(word(t,x))){cut[x[0]]=1;return false}return true});
+   var later=false,K=[];
+   for(var i=S.length-1;i>=0;i--){var l=lem(word(t,S[i])),h=MODW.test(l)||/^(do|be|have)$/.test(l)&&(i===0||later);if(!h)later=true;K[i]=[S[i][0],S[i][1],h?'vh':'']}
+   K.forEach(function(x){var q=!x[2]&&/^(\s+to)\s+/i.exec(t.slice(x[1],b));if(q&&cut[x[1]+q[0].length])x[1]+=q[1].length});   /* like to [do] → like to */
+   o=o.concat(join(t,K))}
+  return o};
+ /* 答えの文 y: 質問と同じ動詞に、質問と同じ色をつける */
+ self.back=function(q,y){init();q=String(q||'');y=String(y||'');var K={},TO={},o=[];
+  self.pair(q).forEach(function(x){var t=q.slice(x[0],x[1]).split(/\s+/);t.forEach(function(w,i){if(/^to$/i.test(w))return;var l=lem(w.replace(/\u2019/g,"'"));if(!(l in K)||x[2])K[l]=x[2];if(/^to$/i.test(t[i+1]||''))TO[l]=1})});
+  self.reply(q,y).forEach(function(x){var w=word(y,x),l=lem(w);if(!(l in K)||/^(do|doing)$/.test(w)&&/\bto\s+$/i.test(y.slice(0,x[0])))return;o.push([x[0],x[1],K[l]])});
+  o=join(y,o);o.forEach(function(x){if(x[2])return;var last=y.slice(x[0],x[1]).split(/\s+/).pop(),to=/^\s+to(?![A-Za-z])/i.exec(y.slice(x[1]));if(to&&TO[lem(last.replace(/\u2019/g,"'"))])x[1]+=to[0].length});
+  return o};
  self.set=function(d){D=d;self.ok=0;init()};
  self.sent=function(s){init();if(!D)return [];var k=s.replace(/\u2019/g,"'").trim(),f=D.fix[k],off=s.indexOf(s.trim());if(f!=null)return fixed(s.replace(/\u2019/g,"'"),f);return tag(s)};
  /* 何文かの台詞 → 質問の文だけ見る */
@@ -13493,22 +13514,25 @@ var VCOMP=(function(){
  /* ---------- 見た目 ---------- */
  function css(){if($m('vc0102css'))return;var s=el('style');s.id='vc0102css';s.textContent=
   '.vb{color:#ffd54a;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-shadow:0 0 10px rgba(255,213,74,.75)}'+
+  '.vb.vh{color:#ff9ad5;text-decoration-style:double;text-shadow:0 0 10px rgba(255,154,213,.75)}'+
   '#msgText .vb.go,.vcsee .vb{animation:vbGlow 1.5s ease-in-out 3}@keyframes vbGlow{50%{text-shadow:0 0 14px #ffd54a,0 0 4px #fff}}'+
   '.ceSay .vb{color:inherit;text-decoration-color:#e09a00;text-shadow:none;background:#ffe27a;border-radius:3px;box-shadow:0 0 0 2px #ffe27a}'+
+  '.ceSay .vb.vh{color:inherit;background:#ffc4e6;box-shadow:0 0 0 2px #ffc4e6;text-decoration-color:#c2388a;text-shadow:none}'+
   '#vcIcon{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));right:6px;width:44px;height:44px;box-sizing:border-box;padding:2px;border-radius:10px;border:2px solid #ffd54a;background:rgba(5,7,15,.75);cursor:pointer;z-index:3}#vcIcon[hidden],#sceneView.gs #vcIcon,#sceneView.mth #vcIcon{display:none}'+
   '#vcIcon img{display:block;width:100%;height:100%;image-rendering:pixelated}#vcIcon.new{animation:vcPop .5s ease-out 1,vcHot 1.1s ease-in-out .5s infinite}'+
   '@keyframes vcPop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}@keyframes vcHot{50%{box-shadow:0 0 0 5px rgba(255,213,74,.55),0 0 16px #ffd54a}}'+
   '.cue .w.vbc{background:linear-gradient(transparent 62%,#ffd54a 62%) no-repeat var(--p,0%) 0/var(--z,100%) 100%}'+
+  '.cue .w.vbc.vh{background-image:linear-gradient(transparent 62%,#ff9ad5 62%)}.cue .w.vbj{position:relative}.cue .w.vbj::after{content:"";position:absolute;left:100%;width:10px;top:62%;bottom:0;background:#ffd54a}'+
   '.vcway{flex:none;font-weight:800;font-size:14px;line-height:1.3;color:#5a3d00;background:#ffe9a8;border-radius:6px;padding:1px 8px}#panel>.cue.vcw{padding-top:var(--vt,46px)}.cue .vcway{position:absolute;left:8px;right:8px;top:3px;box-sizing:border-box}.cue.vcw .lab{display:none}.vcway.free{color:#08315e;background:#bfe0ff}.vcway.pick{margin-bottom:-2px}'+
   '#vcToast{position:absolute;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:3;box-sizing:border-box;min-height:44px;padding:4px 10px;border:2px solid #ffd54a;border-radius:10px;background:rgba(5,7,15,.9);color:#fff;font:inherit;font-weight:800;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}#vcToast small{display:block;font-size:12px;color:#ffd54a}'+
   '.vcinv .opt button:disabled{opacity:.45}'+
-  '.vcsee{background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-weight:800;font-size:20px;line-height:1.5;color:#fff}.vcsee small{display:block;font-size:12px;line-height:1.3;color:#b9c0d4;font-weight:700}'+
+  '.vcsee{background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-weight:800;font-size:28px;line-height:1.4;color:#fff}@media (max-height:760px){.vcsee{font-size:23px;gap:4px;padding:8px 12px}}.vcsee small{display:block;font-size:12px;line-height:1.3;color:#b9c0d4;font-weight:700}'+
   '.vctool{margin-top:10px}.vctool .h{font-weight:800;font-size:15px;margin:0 0 4px}.vctool button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:4px 12px;box-sizing:border-box;border:3px solid #1d2a4d;border-radius:8px;background:#fff;color:#1d2a4d;font:inherit;font-weight:800;font-size:17px;text-align:left;cursor:pointer}'+
   '.vctool i{flex:none;width:24px;height:24px;box-sizing:border-box;border:3px solid #1d2a4d;border-radius:5px;background:#fff;font-style:normal;font-size:20px;line-height:17px;text-align:center}.vctool [aria-checked=true] i{background:#ffd54a}.vctool img{width:34px;height:34px;image-rendering:pixelated}'+
   '@media (prefers-reduced-motion:reduce){#vcIcon.new,#msgText .vb.go,.vcsee .vb{animation:none}}';document.head.appendChild(s)}
  function pic(){var i=el('img');i.alt='';i.src=ARTBASE+ART;return i}
  /* 文 t の sp の所を光らせて、箱 p に入れる(文字は1字も変えない) */
- function fill(p,t,sp,c){p.textContent='';var at=0;sp.forEach(function(x){var a=x[0],b=Math.min(x[1],t.length);if(a>=b)return;if(a>at)p.appendChild(document.createTextNode(t.slice(at,a)));p.appendChild(el('span',c||'vb',t.slice(a,b)));at=b});if(at<t.length)p.appendChild(document.createTextNode(t.slice(at)))}
+ function fill(p,t,sp,c){p.textContent='';var at=0;sp.forEach(function(x){var a=x[0],b=Math.min(x[1],t.length);if(a>=b)return;if(a>at)p.appendChild(document.createTextNode(t.slice(at,a)));p.appendChild(el('span',(c||'vb')+(x[2]?' '+x[2]:''),t.slice(a,b)));at=b});if(at<t.length)p.appendChild(document.createTextNode(t.slice(at)))}
 
  /* ---------- 相手の質問の動詞を光らせる(黒い窓の文字が変わるたび)。オフの時は何もしない ---------- */
  function partner(t){
@@ -13520,13 +13544,13 @@ var VCOMP=(function(){
  function paint(){
   if(!OB||BUSY)return;var p=msgText,t=p.textContent,k=p.children,i,had=0;
   for(i=0;i<k.length;i++){if(!k[i].classList.contains('vb'))return;had=1}   /* 紫の聞き返し・歌詞など、ほかの飾りがある時はさわらない */
-  var full=SRC&&SRC.indexOf(t)===0?SRC:t,sp=t&&on()&&partner(full)?VTAG.line(full).filter(function(x){return x[0]<t.length}):[];
+  var full=SRC&&SRC.indexOf(t)===0?SRC:t,sp=t&&on()&&partner(full)?VTAG.pair(full).filter(function(x){return x[0]<t.length}):[];
   if(!sp.length&&!had)return;BUSY=1;fill(p,t,sp,t===full?'vb go':'vb');OB.takeRecords();BUSY=0}
  /* 答えの文(キング 2027-01-02「答えの文でも同じ動詞が光るようにしてほしい」): カンペと、選ぶ文。質問で光った動詞と同じ動詞だけ */
  function ask(T){return T&&!npcHide()&&T.npc?T.npc.replace(/\*/g,''):''}
- function glow(c,T){var ws=[].slice.call(c.querySelectorAll('.w')),q=on()&&!c.classList.contains('blind')?ask(T):'',at=0,y=ws.map(function(w){return w.textContent}).join(' '),sp=q?VTAG.reply(q,y):[];
-  ws.forEach(function(w){var n=w.textContent.length,a=at,h=sp.filter(function(x){return x[0]>=a&&x[1]<=a+n})[0];at+=n+1;w.classList.toggle('vbc',!!h);if(!h||!n)return;
-   var z=(h[1]-h[0])/n;w.style.setProperty('--z',z*100+'%');w.style.setProperty('--p',z<1?(h[0]-a)/n/(1-z)*100+'%':'0%')})}
+ function glow(c,T){var ws=[].slice.call(c.querySelectorAll('.w')),q=on()&&!c.classList.contains('blind')?ask(T):'',at=0,y=ws.map(function(w){return w.textContent}).join(' '),sp=q?VTAG.back(q,y):[];
+  ws.forEach(function(w){var n=w.textContent.length,a=at,h=sp.filter(function(x){return x[0]<a+n&&x[1]>a})[0];at+=n+1;w.classList.toggle('vbc',!!h);w.classList.toggle('vh',!!h&&!!h[2]);w.classList.toggle('vbj',!!h&&h[1]>a+n+1);if(!h||!n)return;
+   var s=Math.max(h[0],a),z=(Math.min(h[1],a+n)-s)/n;w.style.setProperty('--z',z*100+'%');w.style.setProperty('--p',z<1?(s-a)/n/(1-z)*100+'%':'0%')})}
  /* いまは カンペを読む番か、自由に答える番か(キング 2027-01-02「どちらなのか分かるようにしてほしい」)。コンパスがオンの間だけ、1行で出す */
  function way(k){return el('div','vcway'+(k==='free'?' free':k==='pick'?' pick':''),X.way[k])}
  /* 紙の大きさ合わせ(fitCue)の前後に足す2つ。
@@ -13549,11 +13573,11 @@ var VCOMP=(function(){
   else if(c){if(!(T&&T.diag)){glow(c,T);if(!o){var bl=c.classList.contains('blind');c.classList.add('vcw');c.appendChild(way(bl?'ear':!SR||PREF.silent?'tap':'read'));fitCue(c)}}}
   else if(f){if(!o)f.insertBefore(way('free'),f.firstChild)}
   else if(b&&!o&&T&&T.opts&&!T.pk&&G.phase==='opts')panel.insertBefore(way('pick'),b);
-  if(b&&T&&T.opts||b&&!ok)[].forEach.call(b.querySelectorAll('.dq>span:last-child'),function(p){var t=p.textContent,q=ok?ask(T):'',hit=ok&&T.opts.some(function(x){return x.y&&cueText(x.y)===t}),sp=q&&hit?VTAG.reply(q,t):[];if(sp.length||p.querySelector('.vb'))fill(p,t,sp)});
+  if(b&&T&&T.opts||b&&!ok)[].forEach.call(b.querySelectorAll('.dq>span:last-child'),function(p){var t=p.textContent,q=ok?ask(T):'',hit=ok&&T.opts.some(function(x){return x.y&&cueText(x.y)===t}),sp=q&&hit?VTAG.back(q,t):[];if(sp.length||p.querySelector('.vb'))fill(p,t,sp)});
   if(OB2)OB2.takeRecords()}finally{PB=0}}
  var OB2=null;
  /* 黒い窓ではない所(カールや知らない人の吹き出し) */
- self.mark=function(p,w){try{if(!on()||/^(Lulu|King|ルル|キング)$/.test(w||''))return;css();var t=p.textContent,sp=VTAG.line(t);if(sp.length)fill(p,t,sp)}catch(e){}};
+ self.mark=function(p,w){try{if(!on()||/^(Lulu|King|ルル|キング)$/.test(w||''))return;css();var t=p.textContent,sp=VTAG.pair(t);if(sp.length)fill(p,t,sp)}catch(e){}};
 
  /* ---------- アイコン(場面の絵の右上) ---------- */
  function icon(){var b=$m('vcIcon');if(b)return b;var st=document.querySelector('#sceneView .stage');if(!st)return null;
@@ -13607,7 +13631,7 @@ var VCOMP=(function(){
   G.phase='inter';clearPanel();stopSay();var T=S2.turns[0],see=el('div','vcsee');
   function line(w,t,sp){var d=el('div'),p=el('div');d.appendChild(el('small','',w));fill(p,t,sp);d.appendChild(p);see.appendChild(d)}
   var q=T.npc.replace(/^[^.!?]*[.!]\s*/,''),y=T.cue.replace(/\*/g,'');
-  line(T.ctx?T.ctx.who:S2.d.who,q,VTAG.line(q));line('キング',y,VTAG.reply(q,y));panel.appendChild(see);
+  line(T.ctx?T.ctx.who:S2.d.who,q,VTAG.pair(q));line('キング',y,VTAG.back(q,y));panel.appendChild(see);
   setMsg(X.how,'Lulu');var row=el('div','row'),b=el('button','btn',X.ok),used=0;b.type='button';b.id='vcOk';row.appendChild(b);panel.appendChild(row);
   b.addEventListener('click',function(){if(used||G.scene!==S2)return;used=1;put('vc_tried',1);var i=$m('vcIcon');if(i)i.classList.remove('new');clearPanel();setMsgInstant('','');G.scene=c.S;G.phase='clear';c.cont()})}
 

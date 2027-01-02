@@ -87,12 +87,12 @@ with sync_playwright() as pw:
         f = p.g.evaluate(FREE); chk('%d: アイコンは押せる大きさ(44px)・ほかのボタンと重ならない・右上' % w, f['top'] and not f['hit'] and f['w'] >= 44 and f['h'] >= 44 and f['right'] < 24 and f['up'] < 24 and f['in'] and f['over'] <= 0, f)
         x = p.until(lambda s: s['g']['vct'] and len(s['text']) > 12, step=26); chk('%d: 文字が1つずつ出ている途中も、出た所まで光る' % w, x['text'] and "Let's try it! Do you want to go to the market?".startswith(x['text']), x)
         x = p.until(lambda s: s['cue'] and s['vbc'], step=50); p.go(200); p.shot('5-try'); x = p.st()
-        chk('%d: ためす時、相手の質問の do・want・go が光り、答えの文でも同じ動詞が光る' % w, x['text'] == TQ and x['vb'] == ['Do', 'want', 'go'] and x['cue'] == 'Yes, I do. I want to go!' and x['vbc'] == ['do', 'want', 'go'] and x['who'] == 'Teacher', x)
+        chk('%d: ためす時、相手の質問の do・want・go が光り、答えの文でも同じ動詞が光る' % w, x['text'] == TQ and x['vb'] == ['Do', 'want to go'] and x['cue'] == 'Yes, I do. I want to go!' and x['vbc'] == ['do', 'want', 'to', 'go'] and x['who'] == 'Teacher', x)
         chk('%d: カンペを読む番だと、1行で出る' % w, 'カンペを そのまま' in x['way'], x['way'])
         f = p.g.evaluate("()=>{var c=document.querySelector('.cue'),a=document.querySelector('.cue .vcway').getBoundingClientRect(),w=[].map.call(c.querySelectorAll('.w'),function(x){return x.getBoundingClientRect().top}),r=c.getBoundingClientRect();return [a.bottom<=Math.min.apply(0,w)+1,a.right<=r.right&&a.left>=r.left,c.scrollWidth<=c.clientWidth+1,a.height<32]}"); chk('%d: その1行が、カンペの文字に重ならない・はみ出さない・1行に収まる' % w, f == [True] * 4, f)
         p.g.evaluate("()=>{__say=null}"); x = p.until(lambda s: s['text'].startswith('Great!'), step=50); chk('%d: 言えたら、同じ相手が返事をする' % w, x['who'] == 'Teacher', x)
         x = p.until(lambda s: s['ok'] and s['text'] == HOW, step=50); p.go(300); p.shot('6-how')
-        chk('%d: ルルの説明が、キングの言葉のまま全部出る。上の2つの文で同じ動詞が光る' % w, x['text'] == HOW and x['who'] == 'Lulu' and x['see'] == ['Do', 'want', 'go', 'do', 'want', 'go'] and x['ends'] == 0, x)
+        chk('%d: ルルの説明が、キングの言葉のまま全部出る。上の2つの文で同じ動詞が光る' % w, x['text'] == HOW and x['who'] == 'Lulu' and x['see'] == ['Do', 'want to go', 'do', 'want to go'] and x['ends'] == 0, x)
         fit = p.g.evaluate("()=>{var h=innerHeight,a=document.querySelector('#vcOk').getBoundingClientRect(),m=document.querySelector('#msg').getBoundingClientRect(),s=document.querySelector('.vcsee').getBoundingClientRect();return {b:a.bottom,h:h,m:[m.top,m.bottom],s:[s.top,s.bottom],w:document.documentElement.scrollWidth-innerWidth}}")
         chk('%d: 説明・2つの文・OK が1画面に収まる' % w, fit['b'] <= fit['h'] and fit['w'] <= 0 and fit['s'][0] >= fit['m'][1] - 1, fit)
         p.g.click('#vcOk'); p.g.evaluate("()=>{var b=document.querySelector('#vcOk');if(b)b.click()}"); p.go(200); x = p.st()
@@ -123,7 +123,7 @@ with sync_playwright() as pw:
     r = p.g.evaluate("()=>{var a=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');VCOMP.set(false);var b=[document.querySelectorAll('.cue .w.vbc').length,document.querySelectorAll('.vcway').length,document.querySelectorAll('.cue.vcw').length];VCOMP.set(true);return [a,b,document.querySelectorAll('.vcway').length]}"); chk('カンペが出ている途中で消しても、光も1行もその場で消えて、いつものカンペに戻る。出せば戻る', r == ['Yes, please.', [0, 0, 0], 1], r)
     OPT = ['Do you want to stay or go back?', '', [{'y': '*We* *want* to *stay*.', 'jp': 'いたいです。', 'k': 'a', 'card': 'ここにいる', 'ico': '🏠'}, {'y': '*Let* us *go* *back*.', 'jp': 'もどります。', 'k': 'b', 'card': 'もどる', 'ico': '🚕'}]]
     p.g.evaluate("v=>__start(v)", V0); p.go(200); p.g.evaluate(TURN, OPT); p.g.evaluate("()=>{var S=__T.ev('G').scene;__T.ev('clearTimers')();__T.ev('evOpts')(S.turns[0])}"); p.go(300); x = p.st(); p.shot('15-pick')
-    chk('選ぶ番: 「言いたいことを、1つ」と出て、選ぶ文の中でも同じ動詞が光る', '1つ 選んでね' in x['way'] and [v[1] for v in x['dqv']] == ['want stay', 'go'], x)
+    chk('選ぶ番: 「言いたいことを、1つ」と出て、選ぶ文の中でも同じ動詞が光る', '1つ 選んでね' in x['way'] and [v[1] for v in x['dqv']] == ['want to stay', 'go'], x)
     p.g.evaluate("v=>__start(v)", V0); p.go(200); p.g.evaluate(TURN, OPT); x = p.until(lambda s: s['g']['ph'] == 'opts'); p.go(400); p.shot('15-cards'); x = p.st(); chk('絵のカードで選ぶ番にも、同じ1行が出る', '1つ 選んでね' in x['way'], x)
     p.g.evaluate("()=>__map()"); p.open('london')
     # ---------- 光らせない所 ----------
@@ -140,7 +140,7 @@ with sync_playwright() as pw:
     # 途中で離れる
     p.g.evaluate("()=>{__miss=0;__start('nbo_eikaiwa1')}"); p.go(200); p.g.evaluate("()=>__get()"); p.until(lambda s: s['g']['vct'] and s['cue']); p.g.evaluate('()=>__map()'); p.go(4000); x = p.st(); chk('ためしの途中で地図へ戻っても、何も残って動かない', x['g']['view'] == 'map' and x['ends'] == 0 and not x['errs'], x)
     # 耳だけのモード・話せないモード
-    p.g.evaluate("()=>{__pref('mode',2);delete __save().keep.vc_tried;__start('nbo_eikaiwa1')}"); p.go(200); p.g.evaluate("()=>__get()"); x = p.until(lambda s: s['cue'].strip() and s['vbc']); chk('耳だけのモードでも、ためす時は文字が見える', x['vb'] == ['Do', 'want', 'go'] and x['vbc'] == ['do', 'want', 'go'], x); p.g.evaluate("()=>{__pref('mode',0);__map()}")
+    p.g.evaluate("()=>{__pref('mode',2);delete __save().keep.vc_tried;__start('nbo_eikaiwa1')}"); p.go(200); p.g.evaluate("()=>__get()"); x = p.until(lambda s: s['cue'].strip() and s['vbc']); chk('耳だけのモードでも、ためす時は文字が見える', x['vb'] == ['Do', 'want to go'] and x['vbc'] == ['do', 'want', 'to', 'go'], x); p.g.evaluate("()=>{__pref('mode',0);__map()}")
     p.g.evaluate("()=>{__pref('silent',1);__start('nbo_eikaiwa1')}"); p.go(200); p.g.evaluate("()=>__get()"); p.until(lambda s: s['g']['ph'] in ('cue', 'listen') and s['g']['vct']); p.go(3000); p.shot('11-silent'); sr = p.st()['sr']
     for _ in range(40):
         if p.st()['ok']: break
@@ -180,11 +180,11 @@ with sync_playwright() as pw:
     SWEEP = r"""async()=>{__save().keep={it_vcomp:1,vc_tried:1};VCOMP.sync();var D=__T.ev('DLG'),G=__T.ev('G'),set=__T.ev('setMsgInstant'),m=document.querySelector('#msgText'),o={n:0,q:0,lit:0,ng:[]};
       var T=[];Object.keys(D).forEach(function(v){(D[v].lines||[]).forEach(function(l){var w=l.who||D[v].who;function a(r){if(r&&typeof r==='object'&&typeof r.n==='string'&&r.n)T.push([v,r.n.replace(/\*/g,''),r.who||w])}a(l);a(l.rep);(l.opts||[]).forEach(function(x){a(x.rep);a(x.then)});['by','tod'].forEach(function(g){Object.values(l[g]||{}).forEach(a)});(l.vr||[]).forEach(a)})});
       var v0=Object.keys(D).filter(function(k){return D[k].story&&!D[k].win&&!D[k].hook&&D[k].lines&&D[k].lines.length>2})[0];__start(v0);__T.ev('clearTimers')();G.phase='npc';var seen={};
-      for(var i=0;i<T.length;i++){var t=T[i],w=/^(Lulu|King|)$/.test(t[2]||'')?'Staff':t[2],k=t[1];if(seen[k])continue;seen[k]=1;set(k,w);await 0;await 0;o.n++;var s=[].map.call(m.querySelectorAll('.vb'),function(x){return x.textContent}),e=k.indexOf('?')<0?[]:VTAG.line(k).map(function(x){return k.slice(x[0],x[1])});if(k.indexOf('?')>=0)o.q++;if(s.length)o.lit++;
+      for(var i=0;i<T.length;i++){var t=T[i],w=/^(Lulu|King|)$/.test(t[2]||'')?'Staff':t[2],k=t[1];if(seen[k])continue;seen[k]=1;set(k,w);await 0;await 0;o.n++;var s=[].map.call(m.querySelectorAll('.vb'),function(x){return x.textContent}),e=k.indexOf('?')<0?[]:VTAG.pair(k).map(function(x){return k.slice(x[0],x[1])});if(k.indexOf('?')>=0)o.q++;if(s.length)o.lit++;
        if(m.textContent!==k||JSON.stringify(s)!==JSON.stringify(e)){if(o.ng.length<5)o.ng.push([t[0],k,s,e])}}
       return o}"""
     for c in TOUR:
-        p = P(br, c); r = p.g.evaluate(SWEEP.replace('VTAG.line', "__T.ev('VTAG').line")); e = p.st()['errs']; p.ctx.close(); tot += r['n']; q += r['q']; lit += r['lit']; ng += r['ng'] + e
+        p = P(br, c); r = p.g.evaluate(SWEEP.replace('VTAG.pair', "__T.ev('VTAG').pair")); e = p.st()['errs']; p.ctx.close(); tot += r['n']; q += r['q']; lit += r['lit']; ng += r['ng'] + e
     chk('14都市の台詞 %d 種類(質問 %d・光ったもの %d): 光る語は決まりどおり・文字は1字も変わらない' % (tot, q, lit), tot > 5000 and lit > 1200 and not ng, ng[:6])
     br.close()
 real = sorted({re.sub(r'^https?://([^/?]+).*', r'\1', u) for u in outside})

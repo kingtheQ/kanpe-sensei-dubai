@@ -56,6 +56,26 @@ W = {w.lower() for q in Q for w in re.findall(r'\[([^\]]+)\]', R[q])}
 chk('a / the / my / to などは光らない', not [x for x in R.values() if re.search(r"\[(a|an|the|my|your|to|for|of|in|on|at|not|please)\]", x, re.I)], [x for x in R.values() if re.search(r'\[(a|the|to)\]', x, re.I)][:5])
 dark = [x for x in R.values() if '[' in x and re.search(r"(?<![\[\w'])(do|does|did|don't|doesn't|didn't)(?![\]\w'])", x, re.I)]
 chk('do / does / did は、全部の質問で光る(キング 2027-01-02「do・does・didも光らせてほしい。Yes, I doの形で使うから」)', not dark, dark[:5])
+def both(q, a):
+    js = TAG.replace('/*VERBS*/null', json.dumps(VD.js())) + "\nvar L=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(JSON.stringify([VTAG.pair(L[0]),VTAG.back(L[0],L[1])]))"
+    sp = json.loads(subprocess.run(['node', '-e', js], input=json.dumps([q, a]), capture_output=True, text=True, timeout=60).stdout)
+    def m(t, x):
+        o = ''; at = 0
+        for s0, e, k in x: o += t[at:s0] + ('<%s>' if k else '[%s]') % t[s0:e]; at = e
+        return o + t[at:]
+    return m(q, sp[0]), m(a, sp[1])
+# 見せ方(< > = 助けの言葉・ピンク、[ ] = 中身の動詞・黄色)。質問と答えで同じ色
+for q, a, eq, ea in [
+    ('What would you like to do?', "I'd like to see the giraffes.", 'What <would> you [like to] do?', "I<'d> [like to] see the giraffes."),
+    ('Do you want to go to the market?', 'Yes, I do. I want to go!', '<Do> you [want to go] to the market?', 'Yes, I <do>. I [want to go]!'),
+    ('Did you see any animals?', 'Yes! We saw a lion!', '<Did> you [see] any animals?', 'Yes! We [saw] a lion!'),
+    ('Have you been to Japan?', 'Yes, I have been there.', '<Have> you [been] to Japan?', 'Yes, I <have> [been] there.'),
+    ('Do you have a reservation?', 'Yes, I do.', '<Do> you [have] a reservation?', 'Yes, I <do>.'),
+    ('What are you doing today?', "I'm going to the market.", 'What <are> you doing today?', "I<'m> going to the market.")]:
+    got = both(q, a); chk('色の対応: %s → %s' % (q, a), got == (eq, ea), got)
+PR = dict(zip(L, mark(L, 'pair'))); LN = dict(zip(L, mark(L, 'line')))
+gone = [q for q in L if any(re.fullmatch(r'(?i)do|does|did', q[a:b]) and not any(x <= a and b <= y for x, y, _ in PR[q]) and not (re.search(r'(?i)\bwhat\b', q[:a]) and a != LN[q][0][0]) for a, b in LN[q])]
+chk('do / does / did が見せ方で消えるのは、What … do? の入れかえる所だけ', not gone, gone[:8])
 F = set(VD.js()['irr']) | {f for v in VD.js()['irr'].values() for f in v} | {"'s", "'re", "'ll", "'d", "'ve", "'m", 'is', 'are', 'was', 'were', 'am', "isn't", "aren't", "wasn't", 'will', 'would', 'can', 'could', 'should', "won't", "can't", "wouldn't", "couldn't", 'may', 'might', 'must', 'shall', 'has', 'had', "haven't", 'do', 'does', 'did', "don't", "doesn't", "didn't", "hasn't"}
 F |= {x.split('#')[0].lower() for v in VD.FIX.values() for x in v.split()}; REG = set(VD.js()['reg']); ok = lambda w: w in F or any(re.fullmatch(re.escape(b) + r'(s|es|d|ed|ing)?', w) or re.fullmatch(re.escape(b[:-1]) + r'(ies|ied|ing)', w) or re.fullmatch(re.escape(b + b[-1]) + r'(ed|ing)', w) for b in REG)
 chk('光る語は、全部 動詞の表にある(%d種類)' % len(W), not [w for w in W if not ok(w)], [w for w in W if not ok(w)])
