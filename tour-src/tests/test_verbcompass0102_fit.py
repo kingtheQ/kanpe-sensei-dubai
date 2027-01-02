@@ -2,7 +2,7 @@
 """2027-01-02 動詞のコンパス: 14都市の全部のカンペを、本当のカンペの画面(showCue)で1つずつ出して測る。
   (1) 長い語が、紙の右から出ない  (2) 「カンペを そのまま…」の1行がカンペと重ならず、文字の大きさがオフ(本編)と同じ  (3) その1行が切れない・2行にならない
   390×844・360×740 の声の番と、360×740 の単語を押す番。相手の台詞もその番のもの(長い台詞だと、紙が低くなる)。コンパスがオフの時は (1) だけ。
-使い方: python3 -B tour-src/tests/test_verbcompass0102_fit.py [都市のページ名 …]   (Playwright の Chromium が要る)"""
+使い方: python3 -B tour-src/tests/test_verbcompass0102_fit.py [都市のページ名 …] (全部の番を1度に: VC_FIT=all)   (Playwright の Chromium が要る)"""
 import os, sys
 sys.dont_write_bytecode = True
 sys.argv, only = sys.argv[:1], sys.argv[1:]
@@ -20,6 +20,8 @@ SWEEP = r"""async(o)=>{var E=function(k){return __T.ev(k)},D=E('DLG'),G=E('G'),s
   else if(y)R.way.push([x[0],x[2],'オフなのに出た'])}
  stop();return R}"""
 MODES = [('声 390', 390, 844, {}), ('声 360', 360, 740, {}), ('単語を押す 360', 360, 740, {'silent': 1}), ('オフ 360', 360, 740, {'off': 1})]
+# 1つの番で約9千文を何度も測るので、番ごとに別のテストに分けて回す(見る項目は同じ)。このファイルは 声 390。残りの3つは _fit360 / _fittap / _fitoff
+_m = os.environ.get('VC_FIT', '声 390'); MODES = [x for x in MODES if _m in ('all', x[0])]; assert MODES, _m
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     for nm, w, h, o in MODES:

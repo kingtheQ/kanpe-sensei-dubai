@@ -972,7 +972,10 @@
    "timeout": 600
   },
   "test_verbcompass0102.py": {"sec": 1.5},
-  "test_verbcompass0102_fit.py": {"sec": 200.0, "timeout": 900},
+  "test_verbcompass0102_fit.py": {"sec": 320.0, "timeout": 900},
+  "test_verbcompass0102_fit360.py": {"sec": 320.0, "timeout": 900},
+  "test_verbcompass0102_fitoff.py": {"sec": 80.0, "timeout": 900},
+  "test_verbcompass0102_fittap.py": {"sec": 320.0, "timeout": 900},
   "test_verbcompass0102_ui.py": {"sec": 120.0},
   "test_voice135.py": {
    "sec": 267.5
