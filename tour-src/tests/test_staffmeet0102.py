@@ -53,7 +53,7 @@ def talk(p, v, w='', pics=True):   # 決まった会話の所
         p.evaluate("()=>{window.__go=1}")
         if r:
             wait(p, PAT, r, '%s %d番: 返し「%s」' % (v, i, r), 15000)
-            if pics: p.wait_for_timeout(450); shot(p, '%s-%d-rep' % (v, i))
+            if pics: p.wait_for_timeout(20 if r.startswith('Good!') else 450); shot(p, '%s-%d-rep' % (v, i))
     return True
 def free(p, says, first, pics=True):
     p.wait_for_selector('.ftbox', timeout=20000); wait(p, MSG, first, '自由に話す所の始まり「%s」' % first)

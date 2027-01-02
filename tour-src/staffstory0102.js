@@ -68,7 +68,7 @@ var STORY2=(function(){
   try{var d=x.getImageData(0,0,W,H),p=d.data,R=parseInt(c.slice(0,2),16),Gg=parseInt(c.slice(2,4),16),B=parseInt(c.slice(4),16);for(var i=0;i<p.length;i+=4){var X=(i/4)%W,Y=Math.floor(i/4/W),ex=(X-W/2)/(W*.43),ey=(Y-H*.33)/(H*.3);if(p[i+3]&&ex*ex+ey*ey<1){var l=Math.min(1.12,.42+(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255*.85);p[i]=R*l;p[i+1]=Gg*l;p[i+2]=B*l}}x.putImageData(d,0,0)}catch(e){return null}
   return TN[c]=cv}
  /* 自由に話す所のふるまい: 考えているあいだは、つまみ食い。話した物が決まると、ぴょんとはねる */
- function nibble(y){if(y){A.eat={t0:now(),n:3,hold:2,per:760,from:[678,595]};[820,1580].forEach(function(x){later(x,function(){if(A.eat)crunch()})})}else{if(A.eat)A.crumb=1;A.eat=null}}
+ function nibble(y){if(y){if(A.g1)A.g2=1;A.g1=1;A.eat={t0:now(),n:3,hold:2,per:760,from:[678,595]};[820,1580].forEach(function(x){later(x,function(){if(A.eat)crunch()})})}else{if(A.eat)A.crumb=1;A.eat=null}}
  function idea(){A.mark=now();A.hop=now();beep([[880,0],[1320,.07]]);later(900,function(){A.mark=0})}
  function boxShut(x,y){r('#5b2f17',x,y,132,76);r('#c8733a',x+5,y+5,122,66);r('#e0915a',x+5,y+5,122,16);r('#fff6e0',x+58,y+5,16,66)}
  function boxOpen(){var x=440,y=372,w=640,h=276;r('#05070f',x-10,y-10,w+20,h+20);r('#f4f1e8',x-5,y-5,w+10,h+10);r('#8a4a24',x,y,w,h);r('#c8733a',x+14,y+14,w-28,h-28);r('#fff6e0',x+30,y+30,w-60,h-60);var z=1.5;[0,1,2].forEach(function(i){bitten(x+44+i*188,y+84,z,i===2?1:0)});if(Math.floor(now()/420)%2)r('#ffc72c',x+44+2*188+40,y+46,20,20),r('#ffc72c',x+44+2*188+46,y+66,8,8)}
