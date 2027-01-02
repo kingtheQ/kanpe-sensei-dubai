@@ -14,6 +14,7 @@ hit = [f for f in glob.glob(ROOT + '/tour/**/index.html', recursive=True) + glob
 ok(not hit, 'D1 本編のページと build.py に、この試作は入っていない', hit)
 from play import serve
 from playwright.sync_api import sync_playwright
+PART = os.environ.get('PART', '123')   # 3つに分けて同時に走らせられる(1=390幅 2=360幅 3=そのほか)
 SH = os.environ.get('SHOTS')
 if SH: os.makedirs(SH, exist_ok=True)
 O = tempfile.mkdtemp(); subprocess.run([sys.executable, SRC + '/tools/staffstory0102/make.py', ROOT, O], check=True); s = serve(O); BASE = 'http://127.0.0.1:%d' % s.server_address[1]
@@ -36,7 +37,7 @@ def shot(p, name):
     if SH: p.no += 1; p.screenshot(path='%s/%s-%02d-%s.jpg' % (SH, p.tagn, p.no, name), type='jpeg', quality=62)
 CUE = "t=>[].map.call(document.querySelectorAll('.cue .w'),x=>x.textContent).join(' ')===t"
 MSG = "t=>[].some.call(document.querySelectorAll('#sceneView *'),x=>!x.children.length&&x.textContent.trim()===t)"
-PART = "r=>[].some.call(document.querySelectorAll('#sceneView *'),x=>!x.children.length&&x.textContent.trim().length>3&&r.indexOf(x.textContent.trim())===0)"
+PAT = "r=>[].some.call(document.querySelectorAll('#sceneView *'),x=>!x.children.length&&x.textContent.trim().length>3&&r.indexOf(x.textContent.trim())===0)"
 inner = lambda p: p.evaluate("()=>document.querySelector('#sceneView').innerText")[:300]
 def wait(p, f, arg, name, to=30000):
     try: p.wait_for_function(f, arg=arg, timeout=to); ok(1, p.tagn + ' ' + name); return True
@@ -51,7 +52,7 @@ def talk(p, v, w='', pics=True):   # 決まった会話の所
         if pics: shot(p, '%s-%d-say' % (v, i))
         p.evaluate("()=>{window.__go=1}")
         if r:
-            wait(p, PART, r, '%s %d番: 返し「%s」' % (v, i, r), 15000)
+            wait(p, PAT, r, '%s %d番: 返し「%s」' % (v, i, r), 15000)
             if pics: p.wait_for_timeout(450); shot(p, '%s-%d-rep' % (v, i))
     return True
 def free(p, says, first, pics=True):
@@ -74,7 +75,7 @@ with sync_playwright() as pw:
     p = page(br); T = [('I like mangoes', 'mango'), ("I don't like fish but I like sushi.", 'sushi'), ('I love the sea', 'sea'), ('green tea ice cream cake', 'ice cream'), ('I want a dog cake, not a cat cake', 'dog'), ('I have a cold', ''), ('My name is Taro', ''), ('I went to the hospital', ''), ('I have no money', ''), ('I ate my medicine', ''), ('strawberries', 'strawberry'), ('I like to travel', 'travel'), ('The weather was nice', '')]
     for t, w in T: g = p.evaluate("t=>{var x=window.__meet(t);return x?x.w:''}", t); ok(g == w, 'W 「%s」→ %s' % (t, w or '残さない'), g)
     p.context.close()
-    for w, h in ((390, 780), (360, 640)):
+    for w, h in [x for k, x in (('1', (390, 780)), ('2', (360, 640))) if k in PART]:
         p = page(br, w, h); pic = True; shot(p, 'home'); go(p)
         if not talk(p, 's3_back', pics=pic): continue
         p.evaluate("()=>{window.__slow=3200}"); free(p, ['I like mangoes'], M.OPEN['first'], pic); p.evaluate("()=>{window.__slow=0}"); free2 = ['Yes, it is good', 'See you!']
@@ -92,28 +93,29 @@ with sync_playwright() as pw:
             p.evaluate("()=>{window.__ng=1}"); p.wait_for_selector('.ftheard.live', timeout=20000); p.evaluate("()=>{window.__ft=['I like snow'];window.__go=1}"); wait(p, MSG, M.fill(M.FT['byeW'], 'snow'), '返事が作れない時も、聞いた物を受けて終わる', 20000); home(p); ok(mem(p)['w'] == 'snow', 'その言葉は残る')
             p.evaluate("()=>{[].filter.call(document.querySelectorAll('#sc30p .f button'),x=>x.textContent==='前の話を消す')[0].click()}"); ok(mem(p) == {}, '「前の話を消す」で全部消える', mem(p))
         endc(p, '通し'); p.context.close()
-    # 6往復で、むこうから仕事に戻る
-    p = page(br); p.evaluate("()=>localStorage.setItem('sc30-meet',JSON.stringify({n:3,w:'sea'}))"); p.reload(); home(p); go(p); talk(p, 's3_again', 'sea', False); free(p, ['I like it'] * 6, M.OPEN['more'][1], False); wait(p, MSG, M.FT['bye'], '6往復で、仕事に戻る一言', 20000); home(p); endc(p, '6往復'); p.context.close()
-    # こわれた記録・表に無い言葉
-    p = page(br); p.evaluate("()=>localStorage.setItem('sc30-meet','{\"n\":5,\"w\":\"<b>x</b>\"}')"); p.reload(); home(p); go(p); wait(p, CUE, M.NONE[0][2].replace('*', ''), '表に無い言葉の記録は使わない'); endc(p, 'こわれた記録'); p.context.close()
-    # 指だけ
-    def chips(p):
-        for _ in range(40):
-            p.wait_for_timeout(200)
-            if p.locator('.wchip').count(): break
-        for x in p.evaluate("()=>[].map.call(document.querySelectorAll('.cue .w'),x=>x.textContent.replace(/[^A-Za-z']/g,'').toLowerCase())"):
-            b = p.evaluate_handle("t=>[].filter.call(document.querySelectorAll('.wchip'),b=>!b.disabled&&!b.classList.contains('ok')&&!b.classList.contains('used')&&b.textContent.replace(/[^A-Za-z']/g,'').toLowerCase()===t)[0]||null", x).as_element()
-            if b:
-                try: b.click(timeout=1500)
-                except Exception: pass
-                p.wait_for_timeout(100)
-    for sr in (True, False):
-        p = page(br, sr=sr); nm = '話せないモード' if sr else '聞き取りの無いブラウザ'
-        if sr: p.click('#sc30p .f button')
-        go(p)
-        for who, t, y, r in M.BACK:
-            if not wait(p, CUE, y.replace('*', ''), nm + '「%s」' % y): break
-            chips(p)
-        p.wait_for_selector('.dqbox .dq', timeout=20000); ok(p.locator('.dqbox .dq').count() == 3, nm + ' 3つの言葉から指でえらべる'); shot(p, 'silent' if sr else 'nosr'); p.click('.dqbox .dq'); home(p); ok(mem(p)['w'] in [w[0] for w in M.words()], nm + ' えらんだ物が残る', mem(p)); ok(p.evaluate("()=>window.__sys.length") == 0, nm + ' 返事を作る所を呼ばない'); endc(p, nm); p.context.close()
+    if '3' in PART:
+        # 6往復で、むこうから仕事に戻る
+        p = page(br); p.evaluate("()=>localStorage.setItem('sc30-meet',JSON.stringify({n:3,w:'sea'}))"); p.reload(); home(p); go(p); talk(p, 's3_again', 'sea', False); free(p, ['I like it'] * 6, M.OPEN['more'][1], False); wait(p, MSG, M.FT['bye'], '6往復で、仕事に戻る一言', 20000); home(p); endc(p, '6往復'); p.context.close()
+        # こわれた記録・表に無い言葉
+        p = page(br); p.evaluate("()=>localStorage.setItem('sc30-meet','{\"n\":5,\"w\":\"<b>x</b>\"}')"); p.reload(); home(p); go(p); wait(p, CUE, M.NONE[0][2].replace('*', ''), '表に無い言葉の記録は使わない'); endc(p, 'こわれた記録'); p.context.close()
+        # 指だけ
+        def chips(p):
+            for _ in range(40):
+                p.wait_for_timeout(200)
+                if p.locator('.wchip').count(): break
+            for x in p.evaluate("()=>[].map.call(document.querySelectorAll('.cue .w'),x=>x.textContent.replace(/[^A-Za-z']/g,'').toLowerCase())"):
+                b = p.evaluate_handle("t=>[].filter.call(document.querySelectorAll('.wchip'),b=>!b.disabled&&!b.classList.contains('ok')&&!b.classList.contains('used')&&b.textContent.replace(/[^A-Za-z']/g,'').toLowerCase()===t)[0]||null", x).as_element()
+                if b:
+                    try: b.click(timeout=1500)
+                    except Exception: pass
+                    p.wait_for_timeout(100)
+        for sr in (True, False):
+            p = page(br, sr=sr); nm = '話せないモード' if sr else '聞き取りの無いブラウザ'
+            if sr: p.click('#sc30p .f button')
+            go(p)
+            for who, t, y, r in M.BACK:
+                if not wait(p, CUE, y.replace('*', ''), nm + '「%s」' % y): break
+                chips(p)
+            p.wait_for_selector('.dqbox .dq', timeout=20000); ok(p.locator('.dqbox .dq').count() == 3, nm + ' 3つの言葉から指でえらべる'); shot(p, 'silent' if sr else 'nosr'); p.click('.dqbox .dq'); home(p); ok(mem(p)['w'] in [w[0] for w in M.words()], nm + ' えらんだ物が残る', mem(p)); ok(p.evaluate("()=>window.__sys.length") == 0, nm + ' 返事を作る所を呼ばない'); endc(p, nm); p.context.close()
     br.close()
 print('%d件中%d件' % (n, n - len(bad))); print('NG: ' + ' / '.join(bad) if bad else 'ALL OK'); sys.exit(1 if bad else 0)
