@@ -12,6 +12,11 @@ def rep(a, b, n=1):
 def art(page, i):   # ほかの都市の場面の絵の置き方は、そのページで実際に使っている値を写す
     s = rd(G + '/tour/%s/index.html' % page); m = re.search(r"^ART\.%s=(\{.*\});$" % i, s, re.M); assert m, i; return m[1]
 vm = json.loads(rd(V + '/map.json')) if V else {}
+src = {}; S2V = set(D.voices())   # 試作3で足した文は、短いファイル名にする。自由に話す所の一言は入れない(スマホの読み上げに声をそろえる)
+MV = [x for x in M.voices() if x not in S2V]; off = set(M.voices(1)) - set(M.voices()) - S2V
+for w, t in off: vm.get(w, {}).pop(t, None)
+for k, (w, t) in enumerate(MV):
+    if t in vm.get(w, {}): src['m%03d.mp3' % k] = vm[w][t]; vm[w][t] = 'm%03d.mp3' % k
 js = rd(G + '/tour-src/staffstory0102.js') + '\n' + rd(H + '/boot.js').replace('/*SCENES*/{}', J(dict(D.scenes(), **M.scenes()))).replace('/*SHOP*/{}', art('lisbon', 'cblispast')).replace('/*GATE*/{}', art('lisbon', 'cblisgate')).replace('/*VOICE*/{}', J(vm)).replace('/*MEET3*/', rd(G + '/tour-src/staffmeet0102.js').replace('/*MEET*/null', J(M.page())))
 rep("var CHK=/[?&]check=1(?:&|#|$)/.test(location.search);", "var CHK=true;")
 rep("var P='chk1:'", "var P='s2b:'")
@@ -36,7 +41,7 @@ if F:
 if V:
     os.makedirs(O + '/v', exist_ok=True)
     for d in vm.values():
-        for f in d.values(): shutil.copy(V + '/' + f, O + '/v/' + f)
+        for f in d.values(): shutil.copy(V + '/' + src.get(f, f), O + '/v/' + f)
 for a in rd(H + '/assets.txt').split():
     d = O + '/a/' + a; os.makedirs(os.path.dirname(d), exist_ok=True); shutil.copy(G + '/tour/assets/' + a, d)
 # 小物: 今の背景(お菓子の店)から切り出すだけ。新しい絵は描かない

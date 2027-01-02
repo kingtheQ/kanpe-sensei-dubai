@@ -142,20 +142,21 @@ def page():
     return dict(words=words(), open=OPEN, ft=FT, silent=SILENT)
 
 
-def voices():
+def voices(free=0):
+    """声のファイルにする文。free=1 で、自由に話す所の決まった一言も入れる(そこは返事と声をそろえるため、スマホの読み上げにする)"""
     J = []; W = [w[0] for w in words()]
     def add(who, t): J.extend((who, fill(t, w)) for w in W) if '{W}' in t else J.append((who, t))
     for rows in ROWS.values():
         for w, n, y, r in rows:
             add('lulu' if w == 'lulu' else 'pastry', n); add('demo', y.replace('*', ''))
             if r: add('pastry', r)
-    for t in [OPEN['first']] + OPEN['more'] + FT['nudge'] + FT['reask'] + [FT['bye'], FT['byeW']]: add('pastry', t)
+    for t in [OPEN['first']] + OPEN['more'] + (FT['nudge'] + FT['reask'] + [FT['bye'], FT['byeW']] if free else []): add('pastry', t)
     return list(dict.fromkeys(J))
 
 
 def check():
     bad = []; seen = {}
-    for w, t in voices():
+    for w, t in voices(1):
         if any(x in t.lower() for x in S2.NG): bad.append('言葉 ' + t)
         if len(t.split()) > 11: bad.append('長い ' + t)
     for rows in ROWS.values():
