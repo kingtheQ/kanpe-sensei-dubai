@@ -84,6 +84,7 @@ class P:
     def shot(s, nme):
         if SHOTS: s.g.wait_for_timeout(60); s.g.screenshot(path=os.path.join(SHOTS, nme + '.png'))
     def trace(s, idx=None, skip=0):
+        s.g.wait_for_function("()=>!document.querySelector('.k3p').getAnimations().length")   # めくれる動き(0.22秒)は本物の時計で動く。紙が開ききってから、なぞる
         B = s.g.evaluate("()=>[].map.call(document.querySelectorAll('.k3p b'),function(b){var r=b.getBoundingClientRect();return [b.__c,r.left+r.width/2,r.top+r.height/2]})")
         B = [b for b in B if idx is None or b[0] == idx]; s.g.mouse.move(B[0][1], B[0][2]); s.g.mouse.down()
         for _, x, y in B: s.g.mouse.move(x, y, steps=4)
