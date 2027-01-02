@@ -24,6 +24,8 @@ var MEET3=(function(){
  var warmed=false;self.warm=function(){if(warmed||window.__chat3||PREF.silent)return;warmed=true;getSample().then(function(s){if(s)s('Reply with the single word OK.',{modelTier:'quick'}).catch(function(){})})};
  function lines(){var L=FT.lines,c=heard?fill(D.ft.byeW,heard):D.ft.bye;L.timeSt=[c];L.byeSt=L.softSt=L.offSt=L.offMidSt=c}
  function note3(t){var p=self.pick(t);if(p&&(!heard||p.cake)&&p.w!==heard){heard=p.w;lines();STORY2.idea()}}
+ /* 話してすぐ Bye を押した時も、聞こえていた言葉は拾う(部品は、送る前の言葉を捨てる) */
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.ftbox .btn.sub'),h=b&&G.phase==='free'&&document.querySelector('.ftheard.live');if(h)note3(h.textContent)},true);
  function prompt(o){
   return ['You are a man who works at the counter of a small pastry shop in Lisbon airport, in a story game. A traveler you already know has come back to see you, with their small green friend Lulu. You are talking while you work.',
   'What happened between you (true; mention at most one of these, and only when it fits): the first time, the traveler caught you eating a cake behind the counter and you said "I\'m not eating". They left their ticket in your shop, and you ran to the gate with it, and you never run. You gave them three cakes for two, and one had a bite in it.'+(o.w&&o.n>1?' Last time the traveler talked about "'+o.w+'", so today you made them a '+o.w+' cake.':''),

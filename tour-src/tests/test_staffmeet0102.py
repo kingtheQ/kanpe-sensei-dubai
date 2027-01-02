@@ -56,6 +56,7 @@ def talk(p, v, w='', pics=True):   # 決まった会話の所
             if pics: p.wait_for_timeout(20 if r.startswith('Good!') else 450); shot(p, '%s-%d-rep' % (v, i))
     return True
 def free(p, says, first, pics=True):
+    p.evaluate('()=>{window.__tts=[]}')
     p.wait_for_selector('.ftbox', timeout=20000); wait(p, MSG, first, '自由に話す所の始まり「%s」' % first)
     if pics: shot(p, 'free-open')
     for k, x in enumerate(says):
@@ -96,6 +97,7 @@ with sync_playwright() as pw:
     if '3' in PART:
         # 6往復で、むこうから仕事に戻る
         p = page(br); p.evaluate("()=>localStorage.setItem('sc30-meet',JSON.stringify({n:3,w:'sea'}))"); p.reload(); home(p); go(p); talk(p, 's3_again', 'sea', False); free(p, ['I like it'] * 6, M.OPEN['more'][1], False); wait(p, MSG, M.FT['bye'], '6往復で、仕事に戻る一言', 20000); home(p); endc(p, '6往復'); p.context.close()
+        p = page(br); p.evaluate("()=>localStorage.setItem('sc30-meet',JSON.stringify({n:3,w:'sea'}))"); p.reload(); home(p); go(p); talk(p, 's3_again', 'sea', False); p.wait_for_selector('.ftheard.live', timeout=20000); p.evaluate("()=>{window.__ft=['I like cats'];window.__go=1}"); wait(p, "x=>{var e=document.querySelector('.ftheard.live');return e&&e.textContent===x}", 'I like cats', '話した言葉が出る(すぐBye)'); p.evaluate("()=>{[].filter.call(document.querySelectorAll('.ftbox button'),x=>x.textContent==='Bye')[0].click()}"); wait(p, MSG, M.fill(M.FT['byeW'], 'cat'), '話してすぐ Bye でも、聞こえた物を受ける', 15000); home(p); ok(mem(p)['w'] == 'cat', '話してすぐ Bye でも、物が残る', mem(p)); endc(p, 'すぐBye'); p.context.close()
         # こわれた記録・表に無い言葉
         p = page(br); p.evaluate("()=>localStorage.setItem('sc30-meet','{\"n\":5,\"w\":\"<b>x</b>\"}')"); p.reload(); home(p); go(p); wait(p, CUE, M.NONE[0][2].replace('*', ''), '表に無い言葉の記録は使わない'); endc(p, 'こわれた記録'); p.context.close()
         # 指だけ
